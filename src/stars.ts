@@ -252,7 +252,11 @@ const fragmentShader = `
     float coronaT = CORONA_PEAK_OFFSET + (1.0 - CORONA_PEAK_OFFSET) * linearT;
     vec2 g = glowAt(coronaT);
     float glowIntensity = g.x * vIntensity;
-    vec3 glowColor = mix(vColor, vec3(1.0), smoothstep(0.3, 1.0, g.y * vIntensity));
+    // Halo retains spectral hue until the core is truly saturated.
+    // The previous 0.3→1.0 range bleached almost every star to white,
+    // erasing the B-V → temperature → color mapping for the halo (which
+    // is the only visible element for sub-pixel stars).
+    vec3 glowColor = mix(vColor, vec3(1.0), smoothstep(1.2, 3.0, g.y * vIntensity));
 
     float outDisc = 1.0 - discMask;
     vec3 color = (discColor * discMask + glowColor * glowIntensity * outDisc) * edgeFade;
