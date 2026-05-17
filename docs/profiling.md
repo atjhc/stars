@@ -193,6 +193,19 @@ always.
 
 ### Landed
 
+**Sleep the render loop when the debug panel is collapsed**
+(`src/debug.ts`, `src/main.ts`). `?debug=1` used to force `setAlwaysOn`
+so the FPS/MS/MB graphs and live camera readout kept ticking. The
+overlay is hidden when the panel is collapsed, so the always-on was
+pure thermal cost in that state. Replace with
+`registerKeepFrame(isDebugPanelOpen)`: continuous frames while the
+panel is visible, normal wake-on-demand idling once collapsed. The
+bug-button click handler kicks the loop on open so the next frame
+fires immediately; `tickDebug` early-returns when not open so passes
+that hold the loop awake for other reasons (camera anim, tile fade)
+don't waste DOM writes. Bench mode keeps `setAlwaysOn(true)` — the
+deterministic trajectory still needs continuous frames.
+
 **Skip the lens flare composer pass when no flares are active**
 (`src/lensflare.ts`). `lensFlarePass` was wired in `main.ts` as an
 always-enabled fullscreen `ShaderPass` in the composer chain — running
