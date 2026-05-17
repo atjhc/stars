@@ -25,6 +25,7 @@ import { starLabelMargin } from "./labels.ts";
 import type { Star } from "./types.ts";
 import {
   registerCanvasLabel, unregisterCanvasLabel, updateCanvasLabel,
+  setStarHasExoplanetsCheck,
 } from "./labelCanvas.ts";
 import { registerLabelType, type LabelTypeHandler } from "./labelRegistry.ts";
 import { createPlanetMesh, makeFallbackTexture } from "./planets.ts";
@@ -87,6 +88,12 @@ function resolveGaiaId(d: ExoData, star: Star): string | null {
     if (d.aliases[a]) return d.aliases[a];
   }
   return null;
+}
+
+export function starHasExoplanets(star: Star): boolean {
+  if (!data) return false;
+  const gid = resolveGaiaId(data, star);
+  return gid !== null && data.by_gaia[gid] !== undefined;
 }
 
 interface MountedPlanet {
@@ -587,6 +594,11 @@ void loadData().then(async (d) => {
     arr.push(name);
     namesByGaia.set(gid, arr);
   }
+  // Registering the check invalidates label measurements so existing
+  // star labels re-measure with the reserved dot width on the next
+  // collision pass.
+  setStarHasExoplanetsCheck(starHasExoplanets);
+  kick();
   const indexByName = new Map<string, SearchEntry>();
   for (const e of index) if (e.n) indexByName.set(e.n, e);
   let added = 0;

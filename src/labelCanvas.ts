@@ -29,6 +29,28 @@ export function setHitTargetsOverlay(on: boolean): void {
   hitTargetsOverlay = on;
 }
 
+// Exoplanet-indicator hook. Set by `src/exoplanets.ts` after its data
+// fetch resolves; called per paint to decide whether a star label gets
+// a small trailing dot. Registered as a callback (rather than imported
+// directly) so labelCanvas → exoplanets stays acyclic.
+let starHasExoplanetsCheck: ((star: Star) => boolean) | null = null;
+export function setStarHasExoplanetsCheck(fn: (star: Star) => boolean): void {
+  starHasExoplanetsCheck = fn;
+  // Force re-measure so reserved dot width feeds into collision rects.
+  for (const l of labelList) l.width = 0;
+  collisionDirty = true;
+}
+const DOT_RESERVED_WIDTH = 10;
+const DOT_RADIUS = 2.5;
+const DOT_GAP = 4;
+const DOT_COLOR = "rgba(170,200,235,0.95)";
+
+function labelHasExoplanetDot(label: CanvasLabel): boolean {
+  if (label.kind !== "star" || !starHasExoplanetsCheck) return false;
+  const star = (label.payload as { userData?: Star } | undefined)?.userData;
+  return star ? starHasExoplanetsCheck(star) : false;
+}
+
 export type LabelKind = "star" | "system" | "nebula" | "blackhole" | "neutronstar" | "constellation";
 
 // A label registration — stable identity across frames. The renderer
@@ -78,6 +100,10 @@ interface CanvasLabel extends CanvasLabelDescriptor {
   behind: boolean;
   width: number;
   height: number;
+  // Cached in the same branch that measures `width`/`height` so the
+  // per-frame paint can read a boolean instead of re-evaluating the
+  // decorator hook + payload cast + alias loop for every star label.
+  hasExoDot: boolean;
   // Painted alpha = opacityTarget × visibleFactor. opacityTarget is the
   // distance-modulated value callers set via updateCanvasLabel and is
   // applied directly (matches DOM setLabelStyle). visibleFactor is the
@@ -143,6 +169,7 @@ export function registerCanvasLabel(desc: CanvasLabelDescriptor): void {
     behind: prev?.behind ?? true,
     width: 0,
     height: 0,
+    hasExoDot: false,
     visibleFactor: prev?.visibleFactor ?? 0,
     collisionVisible: prev?.collisionVisible ?? false,
     _listIdx: prev?._listIdx ?? labelList.length,
@@ -450,7 +477,8 @@ export function renderLabelCanvas(): void {
       }
       if (label.width === 0) {
         const m = measureText(label.font, label.text);
-        label.width = m.width;
+        label.hasExoDot = labelHasExoplanetDot(label);
+        label.width = m.width + (label.hasExoDot ? DOT_RESERVED_WIDTH : 0);
         label.height = m.height;
       }
       frameBuf.push(label);
@@ -764,6 +792,11 @@ function stepVisibleFactor(label: CanvasLabel, target: number, step: number): vo
 function paintLabel(ctx: CanvasRenderingContext2D, label: CanvasLabel, alpha: number): void {
   const nameX = label.screenX;
   const nameY = labelTopY(label) + TEXT_BASELINE_OFFSET;
+  // When a trailing dot is reserved, the collision rect is wider than
+  // the visible text. Shift text left by half the reserved area so the
+  // (text + dot) cluster reads as centered on screenX.
+  const dot = label.hasExoDot;
+  const textShift = dot ? -DOT_RESERVED_WIDTH / 2 : 0;
 
   ctx.save();
   ctx.textAlign = "center";
@@ -776,14 +809,24 @@ function paintLabel(ctx: CanvasRenderingContext2D, label: CanvasLabel, alpha: nu
   // each color is respected in both text fill and shadow blur).
   const fill = multiplyAlpha(label.color, alpha);
   const sColor = label.shadowColor ? multiplyAlpha(label.shadowColor, alpha) : undefined;
-  paintTextWithGlow(ctx, label.text, nameX, nameY, label.font, fill, sColor, label.shadowBlur ?? 0);
+  paintTextWithGlow(ctx, label.text, nameX + textShift, nameY, label.font, fill, sColor, label.shadowBlur ?? 0);
+
+  if (dot) {
+    const dotX = nameX + label.width / 2 - DOT_RESERVED_WIDTH + DOT_GAP + DOT_RADIUS;
+    const dotY = nameY + label.height / 2;
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = multiplyAlpha(DOT_COLOR, alpha);
+    ctx.beginPath();
+    ctx.arc(dotX, dotY, DOT_RADIUS, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   if (label.subtitles && label.subtitles.length > 0) {
     const subFont = label.subtitleFont ?? label.font;
     const subFill = multiplyAlpha(label.subtitleColor ?? label.color, alpha);
     let y = nameY + label.height + 2;
     for (const line of label.subtitles) {
-      paintTextWithGlow(ctx, line, nameX, y, subFont, subFill, sColor, label.shadowBlur ?? 0);
+      paintTextWithGlow(ctx, line, nameX + textShift, y, subFont, subFill, sColor, label.shadowBlur ?? 0);
       const m = measureText(subFont, line);
       y += m.height + 2;
     }
