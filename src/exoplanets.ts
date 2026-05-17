@@ -28,8 +28,8 @@ import {
   setStarHasExoplanetsCheck,
 } from "./labelCanvas.ts";
 import { registerLabelType, type LabelTypeHandler } from "./labelRegistry.ts";
-import { createPlanetMesh, makeFallbackTexture } from "./planets.ts";
-import { buildPrecisionOrbitLine } from "./orbitLine.ts";
+import { createPlanetMesh, makeFallbackTexture, getOrbitsFade } from "./planets.ts";
+import { buildPrecisionOrbitLine, ORBIT_BASE_OPACITY } from "./orbitLine.ts";
 
 const EARTH_RADIUS_KM = 6378;
 const RE_TO_SCENE = (EARTH_RADIUS_KM / KM_PER_PC) * SCALE;
@@ -62,7 +62,12 @@ export interface ExoPlanet {
   disc_method: string | null;
 }
 
-interface SystemEntry { host: string; planets: ExoPlanet[] }
+interface SystemEntry {
+  host: string;
+  planets: ExoPlanet[];
+  hz_inner_au?: number;
+  hz_outer_au?: number;
+}
 
 interface ExoData {
   by_gaia: Record<string, SystemEntry>;
@@ -130,6 +135,9 @@ function canvasIdFor(name: string): string { return `exoplanet:${name}`; }
 // updateExoplanets() and tracks selection changes independently.
 function teardown(): void {
   for (const p of currentPlanets) unregisterCanvasLabel(canvasIdFor(p.name));
+  hzGroup = null;
+  orbitLines.length = 0;
+  lastOrbitMul = -1;
   if (currentGroup) {
     scene.remove(currentGroup);
     currentGroup.traverse((o) => {
@@ -172,6 +180,18 @@ export function updateExoplanets(): void {
   hostFromTargetUniform.value.copy(currentGroup.position).sub(target);
   const camDistAu = camera.position.distanceTo(currentGroup.position) / SCENE_PER_AU;
   const fade = 1 - THREE.MathUtils.smoothstep(camDistAu, LABEL_FADE_NEAR_AU, LABEL_FADE_FAR_AU);
+  // Share the same fade as Sol's planet orbits so the layer toggle
+  // animates in lockstep across both. orbitsFade is ticked in
+  // planetHandler.update(), which runs every frame.
+  const orbitMul = getOrbitsFade();
+  if (orbitMul !== lastOrbitMul) {
+    for (const line of orbitLines) {
+      const mat = line.material as THREE.ShaderMaterial;
+      mat.uniforms.uOpacity!.value = ORBIT_BASE_OPACITY * orbitMul;
+      line.visible = orbitMul > 0;
+    }
+    lastOrbitMul = orbitMul;
+  }
   const halfTan = Math.tan((camera.fov * Math.PI) / 360);
   const halfHeight = window.innerHeight / 2;
   for (const p of currentPlanets) {
@@ -254,12 +274,17 @@ function buildSystem(entry: SystemEntry, hostPos: THREE.Vector3): THREE.Group {
   group.frustumCulled = false;
   currentPlanets = [];
   const plane = systemPlaneQuaternion(entry.host);
+  if (entry.hz_inner_au && entry.hz_outer_au) {
+    addHabitableZone(group, plane, entry.hz_inner_au, entry.hz_outer_au);
+  }
   for (const p of entry.planets) {
     if (p.a_au === null || p.a_au <= 0) continue;
     const q = planetOrbitQuaternion(plane, p);
     const phase = seededRng(p.name + "/phase")() * Math.PI * 2;
     const pos = orbitPositionAt(p, q, phase, new THREE.Vector3());
-    group.add(buildOrbitLine(p, q, phase));
+    const orbit = buildOrbitLine(p, q, phase);
+    orbitLines.push(orbit);
+    group.add(orbit);
     const body = buildBody(p, pos);
     group.add(body);
     const radius = p.radius_re * RE_TO_SCENE;
@@ -373,6 +398,91 @@ function buildOrbitLine(p: ExoPlanet, q: THREE.Quaternion, phase: number): THREE
   return buildPrecisionOrbitLine((nu, out) => {
     orbitPositionAt(p, q, nu, out);
   }, phase, hostFromTargetUniform);
+}
+
+// Conservative habitable-zone bounds (Kopparapu 2013/2014, moist
+// greenhouse to maximum greenhouse) are precomputed in
+// scripts/fetch-exoplanets.py. Treat the band as a teaching aid — the
+// real HZ depends on atmospheric assumptions the published papers vary on.
+const HZ_FILL_COLOR = 0x5ec9a8;
+const HZ_FILL_OPACITY = 0.02;
+const HZ_LINE_COLOR = 0x9cdcc4;
+const HZ_LINE_OPACITY = 0.28;
+const HZ_SEGMENTS = 192;
+
+// Source of truth across selection cycles: hzGroup is recreated per
+// mount, so the toggle state has to live on a module-scope flag.
+let hzVisible = true;
+let hzGroup: THREE.Group | null = null;
+// Orbit lines only — the fade pass iterates this list directly so the
+// HZ children of currentGroup don't have to be filtered out.
+const orbitLines: THREE.Line[] = [];
+// Last applied orbit fade multiplier; lets us skip the uniform write
+// when orbitsFade is steady (no transition in flight). -1 forces the
+// first frame after mount to apply.
+let lastOrbitMul = -1;
+
+export function isHabitableZoneVisible(): boolean { return hzVisible; }
+export function setHabitableZoneVisible(v: boolean): void {
+  if (hzVisible === v) return;
+  hzVisible = v;
+  if (hzGroup) hzGroup.visible = v;
+  kick();
+}
+export function toggleHabitableZone(): void { setHabitableZoneVisible(!hzVisible); }
+
+function addHabitableZone(
+  group: THREE.Group, plane: THREE.Quaternion,
+  innerAu: number, outerAu: number,
+): void {
+  const inner = innerAu * SCENE_PER_AU;
+  const outer = outerAu * SCENE_PER_AU;
+  const sub = new THREE.Group();
+  sub.visible = hzVisible;
+  // RingGeometry sits in XY by default; rotate -π/2 about X so it lies
+  // in XZ (matching the orbit-local frame where +Y is the orbital
+  // normal) before applying the plane orientation.
+  const ring = new THREE.RingGeometry(inner, outer, HZ_SEGMENTS, 1);
+  ring.rotateX(-Math.PI / 2);
+  const fill = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({
+    color: HZ_FILL_COLOR,
+    transparent: true,
+    opacity: HZ_FILL_OPACITY,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  }));
+  fill.quaternion.copy(plane);
+  // Paint before the orbit lines so the translucent fill doesn't blend
+  // over them at low alpha and dull their color.
+  fill.renderOrder = -1;
+  sub.add(fill);
+
+  const edgeMat = new THREE.LineBasicMaterial({
+    color: HZ_LINE_COLOR,
+    transparent: true,
+    opacity: HZ_LINE_OPACITY,
+    depthWrite: false,
+  });
+  sub.add(buildHzEdge(inner, plane, edgeMat));
+  sub.add(buildHzEdge(outer, plane, edgeMat));
+
+  group.add(sub);
+  hzGroup = sub;
+}
+
+function buildHzEdge(radius: number, plane: THREE.Quaternion, mat: THREE.LineBasicMaterial): THREE.LineLoop {
+  const pts = new Float32Array((HZ_SEGMENTS + 1) * 3);
+  for (let i = 0; i <= HZ_SEGMENTS; i++) {
+    const t = (i / HZ_SEGMENTS) * Math.PI * 2;
+    pts[i * 3] = Math.cos(t) * radius;
+    pts[i * 3 + 1] = 0;
+    pts[i * 3 + 2] = Math.sin(t) * radius;
+  }
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute("position", new THREE.BufferAttribute(pts, 3));
+  const loop = new THREE.LineLoop(geom, mat);
+  loop.quaternion.copy(plane);
+  return loop;
 }
 
 // Per-class 1×1 tinted textures, reused across every planet of that

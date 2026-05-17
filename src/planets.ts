@@ -720,6 +720,10 @@ export function setOrbitsVisible(v: boolean, immediate = false): void {
 }
 export function getOrbitsVisible(): boolean { return orbitsFade.target === 1; }
 export function toggleOrbits(): void { setOrbitsVisible(orbitsFade.target !== 1); }
+// Exposed so exoplanet orbits can share the same fade animation as
+// solar-system orbits without re-implementing the fade primitive.
+// `tickFade(orbitsFade)` is driven by planetHandler.update() each frame.
+export function getOrbitsFade(): number { return orbitsFade.current; }
 
 // Search-index kinds that route to the planet handler. Keep in sync
 // with the registerSearchKindAlias calls at end of initPlanetLabels.

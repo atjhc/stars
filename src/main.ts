@@ -73,7 +73,10 @@ import { focusTarget } from "./systemDispatch.ts";
 import { startRenderLoop, bumpInput, setAlwaysOn } from "./renderLoop.ts";
 import { initGpuTimer, gpuPhase, drainGpuQueries, wrapComposerPasses } from "./gpuTimer.ts";
 import { lensFlarePass, updateLensFlares } from "./lensflare.ts";
-import { updateExoplanets, whenExoplanetMounted, whenExoplanetSearchEntriesReady, getSelectedExoplanetPos } from "./exoplanets.ts";
+import {
+  updateExoplanets, whenExoplanetMounted, whenExoplanetSearchEntriesReady, getSelectedExoplanetPos,
+  isHabitableZoneVisible, setHabitableZoneVisible, toggleHabitableZone,
+} from "./exoplanets.ts";
 
 // Append AFTER bloom + crop + lensing so the flare renders in sRGB
 // against the already-bloomed scene. Pre-bloom placement caused the
@@ -589,6 +592,7 @@ onDetailStarClick((name) => {
   if (urlToggles?.constellations !== undefined) setConstellationsVisible(urlToggles.constellations, true);
   if (urlToggles?.nebulae !== undefined) setDustVisible(urlToggles.nebulae);
   if (urlToggles?.orbits !== undefined) setOrbitsVisible(urlToggles.orbits, true);
+  if (urlToggles?.hz !== undefined) setHabitableZoneVisible(urlToggles.hz);
   if (urlToggles?.skybox !== undefined) setSkyboxVisible(urlToggles.skybox);
   if (parsed.mag !== undefined) {
     setMagLimit(parsed.mag);
@@ -603,6 +607,7 @@ setupLayersControl([
   { id: "constellations", isOn: constellationsVisible, toggle: toggleConstellations },
   { id: "nebulae", isOn: isDustVisible, toggle: () => { toggleDust(); doUpdateLabelVisibility(); } },
   { id: "orbits", isOn: getOrbitsVisible, toggle: toggleOrbits },
+  { id: "hz", isOn: isHabitableZoneVisible, toggle: toggleHabitableZone },
   { id: "skybox", isOn: isSkyboxVisible, toggle: toggleSkybox },
 ], scheduleUrlWrite);
 
@@ -737,6 +742,7 @@ initUrlState({
       constellations: constellationsVisible(),
       nebulae: isDustVisible(),
       orbits: getOrbitsVisible(),
+      hz: isHabitableZoneVisible(),
       skybox: isSkyboxVisible(),
     },
     mag: magLimitUniform.value,

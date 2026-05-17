@@ -16,6 +16,7 @@ import csv
 import gzip
 import io
 import json
+import math
 import sys
 import urllib.parse
 import urllib.request
@@ -39,6 +40,7 @@ ARCHIVE_COLUMNS = [
     "pl_orbsmax", "pl_orbeccen", "pl_orbper", "pl_orbincl", "pl_orblper",
     "pl_eqt",
     "disc_year", "discoverymethod",
+    "st_teff", "st_lum",
 ]
 
 
@@ -198,6 +200,31 @@ def strip_gaia_prefix(s: str) -> str:
     return s.split()[-1] if s.lower().startswith("gaia dr3 ") else s
 
 
+# Kopparapu et al. 2013/2014 conservative habitable-zone limits, fit
+# coefficients for S_eff(Teff). Inner = moist greenhouse, outer =
+# maximum greenhouse. Valid for 2600 K ≤ Teff ≤ 7200 K — Teff outside
+# that band is clamped (the fit's polynomial blows up beyond it).
+_KOPPARAPU_COEFS = {
+    # (S_eff_sun, a, b, c, d)
+    "moist_greenhouse":   (1.0140, 8.1774e-5, 1.7063e-9, -4.3241e-12, -6.6462e-16),
+    "maximum_greenhouse": (0.3438, 5.8942e-5, 1.6558e-9, -3.0045e-12, -5.2983e-16),
+}
+
+
+def kopparapu_hz_au(teff_k: float, lum_lsun: float) -> tuple[float, float] | None:
+    """Conservative HZ inner/outer in AU. None when inputs are non-finite
+    or non-positive."""
+    if teff_k is None or lum_lsun is None or lum_lsun <= 0:
+        return None
+    teff = max(2600.0, min(7200.0, teff_k))
+    ts = teff - 5780.0
+    def seff(s, a, b, c, d):
+        return s + a*ts + b*ts**2 + c*ts**3 + d*ts**4
+    s_inner = seff(*_KOPPARAPU_COEFS["moist_greenhouse"])
+    s_outer = seff(*_KOPPARAPU_COEFS["maximum_greenhouse"])
+    return (math.sqrt(lum_lsun / s_inner), math.sqrt(lum_lsun / s_outer))
+
+
 def main() -> None:
     gaia_to_names = build_gaia_index()
     print(f"  AT-HYG: {len(gaia_to_names)} stars with Gaia DR3 IDs", file=sys.stderr)
@@ -240,10 +267,22 @@ def main() -> None:
             "disc_method": (r["discoverymethod"] or "").strip() or None,
         }
         entry = by_gaia.setdefault(gaia, {"host": r["hostname"], "planets": []})
+        # Stellar params come from the planet row in pscomppars; first
+        # row wins (the Archive's preferred consensus is identical
+        # across rows for a given host).
+        if "teff_k" not in entry:
+            entry["teff_k"] = to_float(r["st_teff"])
+        if "lum_lsun" not in entry:
+            log_l = to_float(r["st_lum"])
+            entry["lum_lsun"] = (10.0 ** log_l) if log_l is not None else None
         entry["planets"].append(planet)
 
     for entry in by_gaia.values():
         entry["planets"].sort(key=lambda p: (p["a_au"] is None, p["a_au"]))
+        hz = kopparapu_hz_au(entry.get("teff_k"), entry.get("lum_lsun"))
+        if hz is not None:
+            entry["hz_inner_au"] = round(hz[0], 4)
+            entry["hz_outer_au"] = round(hz[1], 4)
 
     aliases: dict[str, str] = {}
     for gaia in by_gaia:
