@@ -278,3 +278,43 @@ describe("shouldHighlightLabel vs cluster requirements (CURRENT CODE)", () => {
     expect(result).toBe(true);
   });
 });
+
+// hoverTarget never aggregates cluster hover from a member mesh:
+// hovering a star that happens to be in a cluster's member list must
+// not light up the cluster label.
+describe("hoverTarget cluster aggregation", () => {
+  interface HoverState {
+    hovered: SystemGroup | null;
+    selected: SystemGroup | null;
+    lastHoveredMesh: any;
+  }
+
+  function hoverTargetModel(target: any, state: HoverState): void {
+    if (state.hovered && state.hovered !== state.selected) state.hovered = null;
+    state.lastHoveredMesh = target;
+  }
+
+  const alcyone = makeMesh("Alcyone");
+  const maia = makeMesh("Maia");
+  const pleiades = makeGroup("Pleiades", "cluster");
+  pleiades.meshes = [alcyone, maia];
+
+  it("hovering a cluster member does not set hoveredSystem to its cluster", () => {
+    const state: HoverState = { hovered: null, selected: null, lastHoveredMesh: null };
+    hoverTargetModel(alcyone, state);
+    expect(state.hovered).toBeNull();
+    expect(state.lastHoveredMesh).toBe(alcyone);
+  });
+
+  it("hovering a cluster member clears a previously-hovered cluster", () => {
+    const state: HoverState = { hovered: pleiades, selected: null, lastHoveredMesh: null };
+    hoverTargetModel(maia, state);
+    expect(state.hovered).toBeNull();
+  });
+
+  it("hovering preserves a cluster that is currently selected", () => {
+    const state: HoverState = { hovered: pleiades, selected: pleiades, lastHoveredMesh: null };
+    hoverTargetModel(alcyone, state);
+    expect(state.hovered).toBe(pleiades);
+  });
+});
