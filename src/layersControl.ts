@@ -13,10 +13,19 @@ export interface LayerSpec {
   id: LayerId;
   isOn: () => boolean;
   toggle: () => void;
+  // When provided and false, the layer is shown as disabled in the
+  // panel and toggleLayer is a no-op. Drives state from external
+  // conditions (e.g. camera distance for constellations).
+  isAvailable?: () => boolean;
 }
 
 export interface LayersControl {
   toggleLayer: (id: LayerId) => void;
+  // Re-syncs each button's active/disabled state with its predicates.
+  // Cheap (one className + attribute toggle per layer); call from the
+  // render loop so external state changes (camera position, etc.)
+  // propagate to the panel.
+  reflect: () => void;
 }
 
 export function setupLayersControl(layers: LayerSpec[], onChange: () => void): LayersControl {
@@ -26,19 +35,24 @@ export function setupLayersControl(layers: LayerSpec[], onChange: () => void): L
 
   function reflect() {
     for (const l of layers) {
-      elByLayer.get(l.id)?.classList.toggle("active", l.isOn());
+      const el = elByLayer.get(l.id);
+      if (!el) continue;
+      el.classList.toggle("active", l.isOn());
+      const available = l.isAvailable ? l.isAvailable() : true;
+      if (el instanceof HTMLButtonElement) el.disabled = !available;
     }
   }
 
   function toggleLayer(id: LayerId) {
     const layer = layers.find((l) => l.id === id);
     if (!layer) return;
+    if (layer.isAvailable && !layer.isAvailable()) return;
     layer.toggle();
     reflect();
     onChange();
   }
 
-  if (!container || !btn) return { toggleLayer };
+  if (!container || !btn) return { toggleLayer, reflect };
 
   for (const l of layers) {
     const el = container.querySelector<HTMLElement>(`[data-layer="${l.id}"]`);
@@ -67,5 +81,5 @@ export function setupLayersControl(layers: LayerSpec[], onChange: () => void): L
     });
   }
 
-  return { toggleLayer };
+  return { toggleLayer, reflect };
 }

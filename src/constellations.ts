@@ -384,6 +384,14 @@ export function constellationsVisible(): boolean {
   return featureFade.target === 1;
 }
 
+// False once the camera is far enough from Sol that constellations
+// have fully faded — the sky-projection that gives them meaning only
+// holds near the Solar System. UI uses this to disable the layer
+// toggle so the button doesn't look broken when clicking does nothing.
+export function constellationsAtCameraRange(): boolean {
+  return cameraFade() > 0;
+}
+
 // Stars that belong to at least one constellation. Populated at init.
 const constellationStarNames = new Set<string>();
 

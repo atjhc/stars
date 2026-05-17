@@ -32,7 +32,10 @@ import { type SearchEntry, getSearchIndex, whenSearchIndexReady } from "./catalo
 import { updateDetailPanel, onDetailStarClick } from "./detail.ts";
 import { setupSearch } from "./search.ts";
 import { updateLabels, checkCameraMoved } from "./labels.ts";
-import { initConstellations, toggleConstellations, setConstellationsVisible, constellationsVisible } from "./constellations.ts";
+import {
+  initConstellations, toggleConstellations, setConstellationsVisible,
+  constellationsVisible, constellationsAtCameraRange,
+} from "./constellations.ts";
 import {
   initDust, updateDust, renderDustToRT,
   getDustExtinctionTexture,
@@ -595,7 +598,7 @@ doUpdateLabelVisibility();
 layersControl = setupLayersControl([
   { id: "labels", isOn: () => labelsVisible, toggle: () => { labelsVisible = !labelsVisible; doUpdateLabelVisibility(); } },
   { id: "grid", isOn: isGridVisible, toggle: toggleGrid },
-  { id: "constellations", isOn: constellationsVisible, toggle: toggleConstellations },
+  { id: "constellations", isOn: constellationsVisible, toggle: toggleConstellations, isAvailable: constellationsAtCameraRange },
   { id: "nebulae", isOn: isDustVisible, toggle: () => { toggleDust(); doUpdateLabelVisibility(); } },
   { id: "orbits", isOn: getOrbitsVisible, toggle: toggleOrbits },
   { id: "hz", isOn: isHabitableZoneVisible, toggle: toggleHabitableZone },
@@ -803,6 +806,7 @@ function animateInner(now: number) {
   updateDeepZoom();
   updateTileTargets(getHoveredWorldPos());
   checkCameraMoved();
+  layersControl?.reflect();
   updateGrid();
   statsPhase("updateStarfield", updateStarfield);
   statsPhase("updateDust", updateDust);

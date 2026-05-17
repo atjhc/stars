@@ -91,6 +91,14 @@
   #layers-control .layer-toggle.active:hover {
     color: #88aadd; border-color: #5078b4;
   }
+  /* Placed after .active so it overrides the active blue when both
+     apply — .active and :disabled have the same specificity (1,2,0). */
+  #layers-control .layer-toggle:disabled,
+  #layers-control .layer-toggle:disabled:hover {
+    color: #444; border-color: rgba(255,255,255,0.08);
+    background: #000;
+    cursor: not-allowed;
+  }
   #layers-control.collapsed .layer-toggle {
     opacity: 0; pointer-events: none;
     transform: translateX(12px) scale(0.85);
