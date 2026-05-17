@@ -1,7 +1,7 @@
 {
   "Sol": {
     "wikipedia": "https://en.wikipedia.org/wiki/Sun",
-    "notes": "Our star. Wikipedia article is 'Sun'.",
+    "notes": "Our star.",
     "aliases": [
       "Sun",
       "Helios",
@@ -16,12 +16,12 @@
   },
   "Gl 559A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Alpha_Centauri",
-    "notes": "Primary component of Alpha Centauri, the nearest star system. Wikipedia has one article for the whole system. Sun-like G2V star.",
+    "notes": "Sun-like G2V primary of Alpha Centauri, the nearest star system.",
     "system": "Alpha Centauri"
   },
   "Gl 559B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Alpha_Centauri",
-    "notes": "Secondary component of Alpha Centauri (K1V). The name 'Toliman' is the IAU-approved name for Alpha Centauri B. Wikipedia covers the whole system in one article.",
+    "notes": "K1V secondary of Alpha Centauri. 'Toliman' is the IAU-approved name for component B.",
     "system": "Alpha Centauri"
   },
   "Gl 699": {
@@ -40,18 +40,18 @@
   "Gl 65A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Luyten_726-8",
     "name": "Luyten 726-8 A",
-    "notes": "Component A of binary system Luyten 726-8 (Gliese 65). Variable star designation BL Ceti. Wikipedia article is 'Luyten 726-8' (redirected from 'Gliese 65').",
+    "notes": "Primary of the Luyten 726-8 binary. Variable star designation BL Ceti.",
     "system": "Luyten 726-8"
   },
   "Gl 65B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Luyten_726-8",
     "name": "UV Ceti",
-    "notes": "Component B of binary system Luyten 726-8. Variable star designation UV Ceti. Prototype of UV Ceti-type flare stars. Wikipedia covers the whole system.",
+    "notes": "Secondary of Luyten 726-8 and prototype of UV Ceti-type flare stars.",
     "system": "Luyten 726-8"
   },
   "Gl 244A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Sirius",
-    "notes": "Brightest star in the night sky (apparent magnitude -1.46). A1V main sequence star. Wikipedia covers the whole system.",
+    "notes": "Brightest star in the night sky (apparent magnitude −1.46). A1V main-sequence star with a white dwarf companion (Sirius B).",
     "system": "Sirius",
     "name": "Sirius A"
   },
@@ -99,7 +99,7 @@
   "Gl 866A": {
     "wikipedia": "https://en.wikipedia.org/wiki/EZ_Aquarii",
     "name": "EZ Aquarii A",
-    "notes": "Component A of the triple star system EZ Aquarii (Gliese 866 / Luyten 789-6). Wikipedia article is 'EZ Aquarii'.",
+    "notes": "Primary of the EZ Aquarii triple (Gliese 866 / Luyten 789-6), all red dwarfs.",
     "system": "EZ Aquarii"
   },
   "Gl 725A": {
@@ -115,13 +115,13 @@
   "Gl 820A": {
     "wikipedia": "https://en.wikipedia.org/wiki/61_Cygni",
     "name": "61 Cygni A",
-    "notes": "Component A of 61 Cygni, a famous binary star. First star to have its distance measured by parallax (Friedrich Bessel, 1838). Wikipedia article is '61 Cygni'.",
+    "notes": "Primary of 61 Cygni and the first star to have its distance measured by parallax (Friedrich Bessel, 1838).",
     "system": "61 Cygni"
   },
   "Gl 820B": {
     "wikipedia": "https://en.wikipedia.org/wiki/61_Cygni",
     "name": "61 Cygni B",
-    "notes": "Component B of 61 Cygni.",
+    "notes": "K7V secondary of 61 Cygni, in a ~659-year orbit with the K5V primary.",
     "system": "61 Cygni"
   },
   "Gl 280A": {
@@ -192,13 +192,13 @@
   },
   "Gl 860A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Kruger_60",
-    "notes": "Component A of Kruger 60, a binary red dwarf system in Cepheus. Wikipedia covers the system under 'Kruger 60'.",
+    "notes": "Primary of Kruger 60, a nearby red-dwarf binary in Cepheus.",
     "system": "Kruger 60"
   },
   "Gl 860B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Kruger_60",
     "name": "Kruger 60 B",
-    "notes": "Component B of Kruger 60. Flare star designated DO Cephei.",
+    "notes": "Red-dwarf companion in the Kruger 60 binary, flare star designated DO Cephei.",
     "system": "Kruger 60"
   },
   "Gl 234A": {
@@ -209,7 +209,7 @@
   "Gl 234B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Ross_614",
     "name": "Ross 614 B",
-    "notes": "Component B of Ross 614.",
+    "notes": "Very low-mass red-dwarf companion of Ross 614 (~0.10 M☉), close to the hydrogen-burning limit. Period ~16.6 years.",
     "system": "Ross 614"
   },
   "Gl 35": {
@@ -233,7 +233,7 @@
   "Gl 473B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Wolf_424",
     "name": "Wolf 424 B",
-    "notes": "Component B of Wolf 424.",
+    "notes": "Near-twin companion in the Wolf 424 binary; both stars are M5.5V flare stars (FL Virginis).",
     "system": "Wolf 424"
   },
   "Gl 1": {
@@ -286,7 +286,7 @@
   },
   "GJ 1245B": {
     "wikipedia": "https://en.wikipedia.org/wiki/GJ_1245",
-    "notes": "Component B of the GJ 1245 triple system.",
+    "notes": "Red-dwarf flare star in the GJ 1245 triple, ~15 ly away in Cygnus.",
     "system": "GJ 1245"
   },
   "Gl 412A": {
@@ -318,7 +318,7 @@
   "Gl 166A": {
     "wikipedia": "https://en.wikipedia.org/wiki/40_Eridani",
     "name": "40 Eridani A",
-    "notes": "Primary of the 40 Eridani triple system. 'Keid' is the IAU-approved name for component A, but '40 Eridani' is more commonly used. Wikipedia article is '40 Eridani'. The system includes a white dwarf (B) and a red dwarf (C).",
+    "notes": "Primary of the 40 Eridani triple. 'Keid' is the IAU-approved name for component A, but 40 Eridani is the more common usage. Companions include a white dwarf (B) and a red dwarf (C).",
     "system": "40 Eridani"
   },
   "40 Eridani B": {
@@ -372,7 +372,7 @@
   "Gl 702A": {
     "wikipedia": "https://en.wikipedia.org/wiki/70_Ophiuchi",
     "name": "70 Ophiuchi A",
-    "notes": "Primary of the 70 Ophiuchi binary system. Orange dwarf (K0V). One of the first confirmed gravitationally-bound binary stars (William Herschel). Wikipedia article is '70 Ophiuchi'.",
+    "notes": "Orange-dwarf (K0V) primary of the 70 Ophiuchi binary — one of the first systems shown to be gravitationally bound (William Herschel).",
     "system": "70 Ophiuchi"
   },
   "Gl 702B": {
@@ -407,7 +407,7 @@
   "GJ 1116A": {
     "wikipedia": "https://en.wikipedia.org/wiki/EI_Cancri",
     "name": "EI Cancri A",
-    "notes": "Component A of the EI Cancri (GJ 1116 / G 9-38) binary system in Cancer. Near the bottom of the main sequence. Extremely high flare rate (~5 per hour). Wikipedia article title is 'EI Cancri'.",
+    "notes": "Primary of the EI Cancri (GJ 1116 / G 9-38) binary in Cancer. Near the bottom of the main sequence, with an extremely high flare rate (~5 per hour).",
     "system": "EI Cancri"
   },
   "GJ 1116B": {
@@ -436,7 +436,7 @@
   "Gl 169.1A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Stein_2051",
     "name": "Stein 2051 A",
-    "notes": "Red dwarf component A of Stein 2051, a binary system in Camelopardalis. Wikipedia article is 'Stein 2051'. Nearest known separate red dwarf + white dwarf binary.",
+    "notes": "Red-dwarf primary of Stein 2051 in Camelopardalis — the nearest known wide red dwarf + white dwarf binary.",
     "system": "Stein 2051"
   },
   "Gl 169.1B": {
@@ -455,7 +455,7 @@
     "notes": "Red dwarf in Gemini. Also known as Wolf 294 / HD 265866. Nearest star in Gemini. Hosts a confirmed super-Earth (Gliese 251 b) and a second planet in the habitable zone confirmed in 2025."
   },
   "HIP 83609": {
-    "notes": "No dedicated Wikipedia article found. SIMBAD lists it as SAO 208385. May have uncertain parallax; listed at 5.6 ly in input data but SIMBAD suggests a much larger distance. Possibly a data error in the input catalog."
+    "notes": "Likely a data error in the input catalog: AT-HYG lists it at 5.6 ly but SIMBAD (SAO 208385) places it much farther."
   },
   "Gl 205": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_205",
@@ -473,13 +473,13 @@
   "Gl 644B": {
     "wikipedia": "https://en.wikipedia.org/wiki/V1054_Ophiuchi",
     "name": "V1054 Ophiuchi B",
-    "notes": "Part of the V1054 Ophiuchi / Wolf 630 quintuple star system in Ophiuchus. Wikipedia article is 'V1054 Ophiuchi'. All five components are red dwarfs.",
+    "notes": "Member of the V1054 Ophiuchi / Wolf 630 quintuple in Ophiuchus — all five components are red dwarfs.",
     "system": "V1054 Ophiuchi"
   },
   "Gl 644C": {
     "wikipedia": "https://en.wikipedia.org/wiki/V1054_Ophiuchi",
     "name": "V1054 Ophiuchi C",
-    "notes": "Part of the V1054 Ophiuchi quintuple system.",
+    "notes": "Wide red-dwarf member of the V1054 Ophiuchi / Wolf 630 quintuple.",
     "system": "V1054 Ophiuchi"
   },
   "Gl 229": {
@@ -489,7 +489,7 @@
   "Gl 764": {
     "wikipedia": "https://en.wikipedia.org/wiki/Sigma_Draconis",
     "name": "Sigma Draconis",
-    "notes": "'Alsafi' is the IAU-approved name, but the star is more commonly known as Sigma Draconis. Sun-like K0V star. Wikipedia article title is 'Sigma Draconis'."
+    "notes": "Sun-like K0V star more commonly known as Sigma Draconis, though its IAU-approved name is Alsafi."
   },
   "Gl 251": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_251",
@@ -498,7 +498,7 @@
   "Gl 338A": {
     "wikipedia": "https://en.wikipedia.org/wiki/ADS_7251",
     "name": "ADS 7251 A",
-    "notes": "Component A of the Gliese 338 / ADS 7251 binary system. Two near-identical red dwarfs. Component B hosts a planet. Wikipedia article title is 'ADS 7251'.",
+    "notes": "Primary of Gliese 338 / ADS 7251, a pair of near-identical red dwarfs. Component B hosts a confirmed planet.",
     "system": "Gliese 338"
   },
   "Gl 213": {
@@ -524,15 +524,15 @@
   "Gl 752B": {
     "wikipedia": "https://en.wikipedia.org/wiki/VB_10",
     "name": "VB 10",
-    "notes": "Van Biesbroeck's star. Historically the least luminous and least massive known star (from 1944 until surpassed). Has its own Wikipedia article at 'VB 10'.",
+    "notes": "Van Biesbroeck's star — historically the least luminous and least massive known star, from 1944 until it was surpassed in the 1980s.",
     "system": "Gliese 752"
   },
   "Gl 300": {
-    "notes": "No dedicated Wikipedia article found. Faint red dwarf."
+    "notes": "Faint red dwarf."
   },
   "Gl 570B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_570",
-    "notes": "Red dwarf, part of Gliese 570 quaternary system. Forms close binary with component C. Covered in system article.",
+    "notes": "Red-dwarf member of the Gliese 570 quaternary; forms a close binary with component C.",
     "system": "Gliese 570"
   },
   "Gl 588": {
@@ -541,24 +541,24 @@
   },
   "Gl 663A": {
     "wikipedia": "https://en.wikipedia.org/wiki/36_Ophiuchi",
-    "notes": "Primary of the 36 Ophiuchi triple system (K2V). IAU proper name Guniibuu (Kamilaroi/Euahlayi Aboriginal name for robin red-breast). All three components in one Wikipedia article.",
+    "notes": "K2V primary of the 36 Ophiuchi triple. IAU-approved name Guniibuu — Kamilaroi/Euahlayi for 'robin red-breast'.",
     "name": "36 Ophiuchi A",
     "system": "36 Ophiuchi"
   },
   "Gl 34B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Eta_Cassiopeiae",
-    "notes": "K7V secondary of Eta Cassiopeiae. Covered in system article with component A.",
+    "notes": "K7V secondary of Eta Cassiopeiae, in a 472-year binary orbit with the G0V primary.",
     "system": "Eta Cassiopeiae"
   },
   "Gl 34A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Eta_Cassiopeiae",
-    "notes": "Wikipedia uses Eta Cassiopeiae. G0V star similar to Sun. Named Achird (matching data). 472-year binary orbit. Both components in one article.",
+    "notes": "G0V primary of Eta Cassiopeiae (Achird), Sun-like. 472-year binary orbit with a K7V companion.",
     "system": "Eta Cassiopeiae"
   },
   "Gl 285": {
     "wikipedia": "https://en.wikipedia.org/wiki/YZ_Canis_Minoris",
     "name": "YZ Canis Minoris",
-    "notes": "Wikipedia uses YZ Canis Minoris. Powerful flare star, roughly three times the size of Jupiter."
+    "notes": "Powerful red-dwarf flare star, roughly three times the size of Jupiter."
   },
   "Gl 664": {
     "wikipedia": "https://en.wikipedia.org/wiki/36_Ophiuchi",
@@ -569,7 +569,7 @@
   "Gl 661A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Furuhjelm_46",
     "name": "HD 155876",
-    "notes": "Wikipedia title is HD 155876 (redirected from Furuhjelm 46). Binary of two similar red dwarfs in Hercules. Nearest true star system in Hercules. Both components in one article.",
+    "notes": "Pair of similar red dwarfs in Hercules — the nearest true star system in the constellation.",
     "system": "Gliese 661"
   },
   "Gl 908": {
@@ -599,27 +599,27 @@
   "Gl 783A": {
     "wikipedia": "https://en.wikipedia.org/wiki/HR_7703",
     "name": "HR 7703",
-    "notes": "Wikipedia uses HR 7703. Binary in Sagittarius. Approaching Sun at 129 km/s, closest approach in 41,100 years at 6.7 ly. Both components in one article.",
+    "notes": "Binary in Sagittarius approaching the Sun at 129 km/s; closest approach in ~41,100 years at 6.7 ly.",
     "system": "HR 7703"
   },
   "Gl 139": {
     "wikipedia": "https://en.wikipedia.org/wiki/82_G._Eridani",
-    "notes": "Wikipedia uses '82 G. Eridani' (matching display name). G6V star with 3 confirmed super-Earths. High-velocity Population II star, possibly very old. Dust disk detected."
+    "notes": "G6V star with three confirmed super-Earths. High-velocity Population II star, possibly very old. Dust disk detected."
   },
   "Gl 783B": {
     "wikipedia": "https://en.wikipedia.org/wiki/HR_7703",
-    "notes": "Secondary of HR 7703 system. Covered in system article.",
+    "notes": "Secondary of the HR 7703 binary in Sagittarius.",
     "system": "HR 7703"
   },
   "Gl 555": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_555",
     "name": "HN Librae",
-    "notes": "Wikipedia uses HN Librae as the primary name. Red dwarf in Libra with a super-Earth in habitable zone."
+    "notes": "Red dwarf in Libra hosting a super-Earth in the habitable zone."
   },
   "Gl 780": {
     "wikipedia": "https://en.wikipedia.org/wiki/Delta_Pavonis",
     "name": "Delta Pavonis",
-    "notes": "Wikipedia uses Delta Pavonis. G8 IV subgiant (evolving off main sequence). Identified as 'Best SETI target' by Turnbull & Tarter. Metal-rich."
+    "notes": "G8IV subgiant, evolving off the main sequence. Identified as the 'best SETI target' by Turnbull & Tarter (2003). Metal-rich."
   },
   "GJ 3323": {
     "wikipedia": "https://en.wikipedia.org/wiki/GJ_3323",
@@ -628,17 +628,17 @@
   "GJ 1221": {
     "wikipedia": "https://en.wikipedia.org/wiki/G_240-72",
     "name": "G 240-72",
-    "notes": "Wikipedia uses G 240-72. White dwarf (DQP9.0) in Draco. 7th closest white dwarf. Massive at 0.81 solar masses. Cooling age 5.69 Gyr."
+    "notes": "White dwarf (DQP9.0) in Draco and the 7th closest known. Massive at 0.81 M☉ with a cooling age of 5.69 Gyr."
   },
   "Gl 896A": {
     "wikipedia": "https://en.wikipedia.org/wiki/EQ_Pegasi",
     "name": "EQ Pegasi",
-    "notes": "Wikipedia uses EQ Pegasi. Binary of two red dwarf flare stars. Primary has one known exoplanet. Subject of 1998 alien signal hoax. Both components in one article.",
+    "notes": "Binary of two red-dwarf flare stars; the primary hosts one known exoplanet. Subject of a 1998 alien-signal hoax.",
     "system": "EQ Pegasi"
   },
   "Gl 644A": {
     "wikipedia": "https://en.wikipedia.org/wiki/V1054_Ophiuchi",
-    "notes": "Primary component of V1054 Ophiuchi (Wolf 630) quintuple system. Covered in system article.",
+    "notes": "Primary of the V1054 Ophiuchi (Wolf 630) red-dwarf quintuple in Ophiuchus.",
     "system": "V1054 Ophiuchi"
   },
   "Gl 784": {
@@ -655,7 +655,7 @@
   },
   "Gl 896B": {
     "wikipedia": "https://en.wikipedia.org/wiki/EQ_Pegasi",
-    "notes": "Secondary of EQ Pegasi. M6Ve flare star. Covered in system article.",
+    "notes": "M6Ve flare star, secondary of EQ Pegasi.",
     "system": "EQ Pegasi"
   },
   "Gl 268": {
@@ -664,18 +664,18 @@
   },
   "Gl 661B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Furuhjelm_46",
-    "notes": "Secondary of HD 155876 (Gliese 661). Covered in system article.",
+    "notes": "Red-dwarf secondary of HD 155876 (Gliese 661) in Hercules.",
     "system": "Gliese 661"
   },
   "Gl 338B": {
     "wikipedia": "https://en.wikipedia.org/wiki/ADS_7251",
-    "notes": "Component B of ADS 7251. Hosts an exoplanet discovered 2020. Covered in system article.",
+    "notes": "Red-dwarf secondary of ADS 7251 / Gliese 338, hosting an exoplanet discovered in 2020.",
     "system": "Gliese 338"
   },
   "Gl 223.2": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_223.2",
     "name": "LP 658-2",
-    "notes": "Wikipedia title is LP 658-2 but URL is Gliese_223.2. White dwarf in Orion. 8th closest white dwarf."
+    "notes": "White dwarf in Orion and the 8th closest known."
   },
   "Gl 625": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_625",
@@ -684,7 +684,7 @@
   "Gl 892": {
     "wikipedia": "https://en.wikipedia.org/wiki/HD_219134",
     "name": "HD 219134",
-    "notes": "Wikipedia uses HD 219134. K3V star in Cassiopeia with 5+ known planets, including 2 transiting rocky super-Earths. Naked-eye star (mag 5.57). Very old (~11 Gyr)."
+    "notes": "K3V star in Cassiopeia with 5+ known planets, including two transiting rocky super-Earths. Naked-eye (mag 5.57) and very old (~11 Gyr)."
   },
   "Gl 408": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_408",
@@ -692,7 +692,7 @@
   },
   "Gl 566B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Xi_Bo%C3%B6tis",
-    "notes": "Secondary of Xi Bootis. Covered in system article.",
+    "notes": "Red-dwarf secondary of Xi Boötis.",
     "system": "Xi Bootis"
   },
   "Gl 829": {
@@ -702,7 +702,7 @@
   "Gl 566A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Xi_Bo%C3%B6tis",
     "name": "Xi Bootis",
-    "notes": "Wikipedia uses Xi Bootis (Xi Boötis). Nearest visible star in Bootes. BY Draconis variable. Young system (~200 Myr). Both components in one article.",
+    "notes": "Nearest visible star in Boötes. BY Draconis variable in a young (~200 Myr) binary.",
     "system": "Xi Bootis"
   },
   "Gl 643": {
@@ -716,11 +716,11 @@
   "Gl 402": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_402",
     "name": "EE Leonis",
-    "notes": "Wikipedia title redirects to EE Leonis. BY Draconis variable in Leo. Also known as Wolf 358."
+    "notes": "BY Draconis variable in Leo, also known as Wolf 358."
   },
   "Gl 667A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_667",
-    "notes": "Triple star system in Scorpius. K3V primary. All three components covered in one article. Component C has confirmed super-Earths including Cc in habitable zone.",
+    "notes": "K3V primary of the Gliese 667 triple in Scorpius. Component C hosts confirmed super-Earths including Cc in the habitable zone.",
     "system": "Gliese 667"
   },
   "Gl 880": {
@@ -733,12 +733,12 @@
   },
   "Gl 667B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_667",
-    "notes": "Secondary of Gliese 667. Orbits A with 42-year period at ~12.6 AU. Covered in system article.",
+    "notes": "Secondary of Gliese 667, orbiting A with a 42-year period at ~12.6 AU.",
     "system": "Gliese 667"
   },
   "Gl 667C": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_667",
-    "notes": "M1.5 red dwarf orbiting ~230 AU from AB pair. Hosts 2 confirmed super-Earths (Cb, Cc) with Cc in habitable zone. Covered in system article.",
+    "notes": "M1.5 red dwarf orbiting ~230 AU from the AB pair. Hosts two confirmed super-Earths (Cb, Cc); Cc lies in the habitable zone.",
     "system": "Gliese 667"
   },
   "Gl 809": {
@@ -751,12 +751,12 @@
   },
   "Gl 105A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_105",
-    "notes": "Triple system in Cetus. Component A is K-type (HD 16160). Display name '268 G. Cet' is less common than Gliese 105. All three components in one article.",
+    "notes": "K-type primary (HD 16160) of a triple system in Cetus.",
     "system": "268 G. Ceti"
   },
   "Gl 105B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_105",
-    "notes": "BY Draconis variable (BX Ceti). ~1200 AU from A. Covered in system article.",
+    "notes": "BY Draconis variable (BX Ceti) orbiting ~1200 AU from the primary.",
     "system": "268 G. Ceti"
   },
   "GJ 3991": {
@@ -766,7 +766,7 @@
   "Gl 33": {
     "wikipedia": "https://en.wikipedia.org/wiki/HD_4628",
     "name": "HD 4628",
-    "notes": "Wikipedia titles the article HD 4628. K2.5V main-sequence star in Pisces, mag 5.7, just visible to naked eye. Display name '96 G. Psc' is less standard than HD 4628."
+    "notes": "K2.5V main-sequence star in Pisces, mag 5.7 — just visible to the naked eye."
   },
   "Gl 19": {
     "wikipedia": "https://en.wikipedia.org/wiki/Beta_Hydri",
@@ -840,7 +840,7 @@
   "Gl 178": {
     "wikipedia": "https://en.wikipedia.org/wiki/Pi3_Orionis",
     "name": "Pi3 Orionis",
-    "notes": "Wikipedia article title is Pi3 Orionis. IAU-approved name is Tabit (current display name). F6V at mag 3.16 in Orion's club. Spectral anchor point."
+    "notes": "F6V star at mag 3.16 in Orion's club, IAU-approved name Tabit. A spectral anchor point."
   },
   "Gl 686": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_686",
@@ -879,7 +879,7 @@
   "Gl 475": {
     "wikipedia": "https://en.wikipedia.org/wiki/Beta_Canum_Venaticorum",
     "name": "Beta Canum Venaticorum",
-    "notes": "Wikipedia article title is Beta Canum Venaticorum. IAU proper name Chara (current display name). G0V solar analog, spectral anchor point. Name means 'joy' (Greek) or 'beloved' (Latin)."
+    "notes": "G0V solar analog and a spectral anchor point. IAU name Chara means 'joy' (Greek) or 'beloved' (Latin)."
   },
   "Gl 506": {
     "wikipedia": "https://en.wikipedia.org/wiki/61_Virginis",
@@ -917,7 +917,7 @@
   },
   "Gl 250B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_250",
-    "notes": "M2.5V companion in the Gliese 250 system. Covered in same article.",
+    "notes": "M2.5V companion in the Gliese 250 binary.",
     "system": "Gliese 250"
   },
   "Gl 791.2": {
@@ -927,7 +927,7 @@
   },
   "GJ 2069B": {
     "wikipedia": "https://en.wikipedia.org/wiki/GJ_2069",
-    "notes": "Part of GJ 2069 quintuple system (CU Cancri + CV Cancri) in Cancer. All five stars are red dwarfs. Member of Castor Moving Group. Note: Wikipedia says 54 ly which may conflict with catalog parallax."
+    "notes": "Member of the GJ 2069 (CU Cancri + CV Cancri) red-dwarf quintuple in Cancer, part of the Castor Moving Group."
   },
   "Gl 666A": {
     "wikipedia": "https://en.wikipedia.org/wiki/41_G._Arae",
@@ -938,13 +938,13 @@
   "Gl 666B": {
     "wikipedia": "https://en.wikipedia.org/wiki/41_G._Arae",
     "name": "41 G. Arae B",
-    "notes": "Close binary of two red dwarfs (Ba+Bb) in the 41 G. Arae triple. Covered in same article.",
+    "notes": "Close binary of two red dwarfs (Ba+Bb) within the 41 G. Arae triple.",
     "system": "41 G. Arae"
   },
   "Gl 465": {
     "wikipedia": "https://en.wikipedia.org/wiki/Ross_695",
     "name": "Ross 695",
-    "notes": "Wikipedia article titled Ross 695. M2V red dwarf; nearest star in Corvus. No planets detected."
+    "notes": "M2V red dwarf — the nearest star in Corvus. No planets detected."
   },
   "Gl 433": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_433",
@@ -953,7 +953,7 @@
   "Gl 785": {
     "wikipedia": "https://en.wikipedia.org/wiki/HD_192310",
     "name": "HD 192310",
-    "notes": "Wikipedia article titled HD 192310 (5 G. Capricorni). K-type star in Capricornus with two Neptune-sized exoplanets."
+    "notes": "K-type star in Capricornus (5 G. Capricorni) with two Neptune-sized exoplanets."
   },
   "Gl 216A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gamma_Leporis",
@@ -964,7 +964,7 @@
   "Gl 216B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Gamma_Leporis",
     "name": "Gamma Leporis B",
-    "notes": "AK Leporis, BY Dra variable at mag 6.28. 95 arcsec from primary, visible in binoculars. Covered in same article.",
+    "notes": "AK Leporis, a BY Draconis variable at mag 6.28. Lies 95 arcsec from the primary and is visible in binoculars.",
     "system": "Gamma Leporis"
   },
   "Gl 357": {
@@ -974,7 +974,7 @@
   "Gl 150": {
     "wikipedia": "https://en.wikipedia.org/wiki/Delta_Eridani",
     "name": "Delta Eridani",
-    "notes": "Wikipedia article titled Delta Eridani. IAU name Rana (current display name). Mag 3.54, 5th brightest in Eridanus. Name means 'frog' from a historical misattribution."
+    "notes": "Mag 3.54 K-type star, the 5th brightest in Eridanus. IAU name Rana means 'frog' — from a historical misattribution."
   },
   "Gl 451A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Groombridge_1830",
@@ -983,7 +983,7 @@
   },
   "Gl 451B": {
     "wikipedia": "https://en.wikipedia.org/wiki/Groombridge_1830",
-    "notes": "Companion to Groombridge 1830. Covered in same article.",
+    "notes": "Faint companion to Groombridge 1830.",
     "system": "Groombridge 1830"
   },
   "Gl 849": {
@@ -1003,12 +1003,12 @@
   "Gl 442A": {
     "wikipedia": "https://en.wikipedia.org/wiki/HD_102365",
     "name": "HD 102365",
-    "notes": "Wikipedia article titled HD 102365 (66 G. Centauri). Ancient G-type star (11-13 Gyr). Previously reported planet likely a false positive (2025 study).",
+    "notes": "Ancient G-type star (11–13 Gyr) in Centaurus (66 G. Centauri). A previously reported planet was likely a false positive (2025 study).",
     "system": "Gliese 442"
   },
   "Gl 442B": {
     "wikipedia": "https://en.wikipedia.org/wiki/HD_102365",
-    "notes": "Companion in the HD 102365 binary. Covered in same article.",
+    "notes": "Red-dwarf companion in the HD 102365 binary.",
     "system": "Gliese 442"
   },
   "Gl 827": {
@@ -1023,12 +1023,12 @@
   "Gl 432A": {
     "wikipedia": "https://en.wikipedia.org/wiki/HR_4458",
     "name": "HD 100623",
-    "notes": "Wikipedia article titled HR 4458 (HD 100623, 20 Crateris). K0V star in Hydra, ~5 Gyr old. Binary system.",
+    "notes": "K0V star in Hydra (20 Crateris / HR 4458), ~5 Gyr old. Binary system.",
     "system": "Gliese 432"
   },
   "Gl 432B": {
     "wikipedia": "https://en.wikipedia.org/wiki/HR_4458",
-    "notes": "Companion in HD 100623 system. Covered in same article.",
+    "notes": "Red-dwarf companion in the HD 100623 binary.",
     "system": "Gliese 432"
   },
   "Gl 434": {
@@ -1126,10 +1126,10 @@
     "system": "Gl 49/51"
   },
   "Gl 653": {
-    "notes": "Red dwarf in Ophiuchus (K5V) at 10.5 pc. Unrelated to the 36 Ophiuchi system."
+    "notes": "K5V dwarf in Ophiuchus, ~34 ly away. Unrelated to the 36 Ophiuchi system."
   },
   "Gl 654": {
-    "notes": "Red dwarf in Ophiuchus (M0V) at 10.5 pc. Unrelated to the 36 Ophiuchi system."
+    "notes": "M0V red dwarf in Ophiuchus, ~34 ly away. Unrelated to the 36 Ophiuchi system."
   },
   "Gl 617A": {
     "system": "Gliese 617"
@@ -2694,7 +2694,7 @@
   "HIP 26221": {
     "name": "Theta¹ Orionis C",
     "wikipedia": "https://en.wikipedia.org/wiki/Theta1_Orionis_C",
-    "notes": "Most massive star in the Trapezium Cluster and the primary ionizing source of the Orion Nebula (M42). One of the most luminous O-type stars within 500 pc of Sol."
+    "notes": "Most massive star in the Trapezium Cluster and the primary ionizing source of the Orion Nebula (M42). One of the most luminous O-type stars within ~1600 ly of Sol."
   },
   "Gaia BH1 A": {
     "name": "Gaia BH1 A",
@@ -2762,7 +2762,7 @@
       "K2-112"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/TRAPPIST-1",
-    "notes": "Ultracool red dwarf (M8V) at ~12.5 pc hosting seven confirmed terrestrial planets (TRAPPIST-1b through h) discovered 2015-2017; three lie in the conservative habitable zone. Too faint (V ≈ 18.8) to appear in the Tycho-2-based AT-HYG catalog; included here as a synthetic entry so its exoplanets can be surfaced.",
+    "notes": "Ultracool red dwarf (M8V) ~41 ly away, hosting seven confirmed terrestrial planets (TRAPPIST-1b through h) discovered 2015–2017; three lie in the conservative habitable zone. Too faint (V ≈ 18.8) to appear in the Tycho-2-based AT-HYG catalog; position and parallax distance taken from Gaia DR3 (source 2635476908753563008).",
     "notable": true,
     "synthetic": {
       "ra": 23.10817,
@@ -2784,7 +2784,7 @@
       "GAT 1370"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Teegarden%27s_Star",
-    "notes": "M7V ultracool dwarf at 3.83 pc — the third-closest known exoplanet host after Proxima Centauri and Barnard's Star. Hosts three confirmed terrestrial planets (Teegarden b, c, d) discovered 2019 via CARMENES radial velocities; b and c orbit in the conservative habitable zone. Too faint (V ≈ 15.1) to appear in the Tycho-2-based AT-HYG catalog.",
+    "notes": "M7V ultracool dwarf at 12.5 ly — the third-closest known exoplanet host after Proxima Centauri and Barnard's Star. Hosts three confirmed terrestrial planets (Teegarden b, c, d) discovered 2019 via CARMENES radial velocities; b and c orbit in the conservative habitable zone. Too faint (V ≈ 15.1) to appear in the Tycho-2-based AT-HYG catalog.",
     "notable": true,
     "synthetic": {
       "ra": 2.88461,
@@ -2807,7 +2807,7 @@
       "Wolf 7464 C"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Gliese_667",
-    "notes": "M1.5V third component of the Gliese 667 triple (~7.2 pc, K-K-M hierarchy). Hosts at least two confirmed planets (GJ 667 C b, c); c orbits in the conservative habitable zone. Up to seven planets have been proposed but several remain disputed. AT-HYG carries the bright A+B pair but lacks the C component; included synthetically so its planets can be surfaced.",
+    "notes": "M1.5V third component of the Gliese 667 triple (~24 ly, K-K-M hierarchy). Hosts at least two confirmed planets (GJ 667 C b, c); c orbits in the conservative habitable zone. Up to seven planets have been proposed but several remain disputed. AT-HYG carries the bright A+B pair but lacks the C component; position and parallax distance taken from Gaia DR3 (source 5975663354131618304).",
     "notable": true,
     "synthetic": {
       "ra": 17.316737,
@@ -2828,7 +2828,7 @@
       "2MASS J22415310-6919387"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/LHS_3844",
-    "notes": "M4.5–M5 dwarf at 14.9 pc; hosts the rocky Earth-sized planet LHS 3844 b on an 11-hour orbit. JWST/Spitzer thermal mapping found no detectable atmosphere, strengthening the case that short-period rocky planets around M dwarfs are bare worlds. Too faint (V ≈ 15.2) for AT-HYG.",
+    "notes": "M4.5–M5 dwarf at ~49 ly; hosts the rocky Earth-sized planet LHS 3844 b on an 11-hour orbit. JWST/Spitzer thermal mapping found no detectable atmosphere, strengthening the case that short-period rocky planets around M dwarfs are bare worlds. Too faint (V ≈ 15.2) for AT-HYG.",
     "notable": true,
     "synthetic": {
       "ra": 22.699747,
@@ -2849,7 +2849,7 @@
       "TIC 181804752"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/LP_791-18",
-    "notes": "Faint M6 dwarf at ~26 pc hosting three planets including LP 791-18 d — an Earth-size world believed to be volcanically active due to tidal heating from a nearby Neptune-mass companion (Peterson et al. 2023). The system is one of the strongest candidates for an active rocky exoplanet surface.",
+    "notes": "Faint M6 dwarf ~85 ly away hosting three planets including LP 791-18 d — an Earth-size world believed to be volcanically active due to tidal heating from a nearby Neptune-mass companion (Peterson et al. 2023). The system is one of the strongest candidates for an active rocky exoplanet surface.",
     "notable": true,
     "synthetic": {
       "ra": 11.046032,
@@ -2870,7 +2870,7 @@
       "2MASS J06282325-6534456"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/TOI-700",
-    "notes": "M2.5V dwarf at ~31 pc and the first TESS-discovered host of an Earth-sized habitable-zone planet (TOI-700 d, announced 2020). A fourth planet, TOI-700 e, was later confirmed inside the optimistic habitable zone. Too faint (V ≈ 13.2) to be in the AT-HYG / Tycho-2 sample.",
+    "notes": "M2.5V dwarf at ~101 ly and the first TESS-discovered host of an Earth-sized habitable-zone planet (TOI-700 d, announced 2020). A fourth planet, TOI-700 e, was later confirmed inside the optimistic habitable zone. Too faint (V ≈ 13.2) to be in the AT-HYG / Tycho-2 sample.",
     "notable": true,
     "synthetic": {
       "ra": 6.473048,
@@ -2891,7 +2891,7 @@
       "2MASS J11301410+0735023"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/K2-18b",
-    "notes": "M2.5V dwarf at ~38 pc; hosts the sub-Neptune K2-18 b inside the conservative habitable zone. JWST NIRISS/NIRSpec transmission spectra (Madhusudhan et al. 2023) detected CH4 and CO2 and tentative DMS in its atmosphere, making it a leading 'hycean world' candidate.",
+    "notes": "M2.5V dwarf ~124 ly away; hosts the sub-Neptune K2-18 b inside the conservative habitable zone. JWST NIRISS/NIRSpec transmission spectra (Madhusudhan et al. 2023) detected CH₄ and CO₂ and tentative DMS in its atmosphere, making it a leading 'hycean world' candidate.",
     "notable": true,
     "synthetic": {
       "ra": 11.504009,
@@ -2912,7 +2912,7 @@
       "KIC 7603200"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Kepler-138",
-    "notes": "M1V dwarf at ~67 pc hosting four planets; Kepler-138 d (and d/c) show low densities consistent with substantial water mass fractions, making it a prototype 'water world' system (Piaulet et al. 2023).",
+    "notes": "M1V dwarf at ~218 ly hosting four planets; Kepler-138 c and d show low densities consistent with substantial water mass fractions, making it a prototype 'water world' system (Piaulet et al. 2023).",
     "notable": true,
     "synthetic": {
       "ra": 19.358761,
@@ -2933,7 +2933,7 @@
       "KIC 12644769"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Kepler-16",
-    "notes": "Eclipsing K-dwarf + M-dwarf binary at ~75 pc orbited by Kepler-16 (AB) b — the first unambiguously confirmed circumbinary 'Tatooine' planet (Doyle et al. 2011). The Saturn-mass planet transits both stars in a 229-day P-type orbit.",
+    "notes": "Eclipsing K-dwarf + M-dwarf binary at ~245 ly, orbited by Kepler-16 (AB) b — the first unambiguously confirmed circumbinary 'Tatooine' planet (Doyle et al. 2011). The Saturn-mass planet transits both stars in a 229-day P-type orbit.",
     "notable": true,
     "synthetic": {
       "ra": 19.271722,
@@ -2954,7 +2954,7 @@
       "KIC 8120608"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Kepler-186f",
-    "notes": "M1V dwarf at ~178 pc hosting five planets; Kepler-186 f (announced 2014) was the first Earth-sized planet confirmed inside the habitable zone of another star. Far below the Tycho-2 limit (V ≈ 15.1).",
+    "notes": "M1V dwarf at ~580 ly hosting five planets; Kepler-186 f (announced 2014) was the first Earth-sized planet confirmed inside the habitable zone of another star. Far below the Tycho-2 limit (V ≈ 15.1).",
     "notable": true,
     "synthetic": {
       "ra": 19.910182,
@@ -2975,7 +2975,7 @@
       "KIC 10593626"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Kepler-22b",
-    "notes": "G5V star at ~195 pc; host of Kepler-22 b (2011), the first confirmed Kepler planet to orbit in the habitable zone. A sub-Neptune (~2.4 R⊕) on a 290-day orbit.",
+    "notes": "G5V star at ~635 ly; host of Kepler-22 b (2011), the first confirmed Kepler planet to orbit in the habitable zone. A sub-Neptune (~2.4 R⊕) on a 290-day orbit.",
     "notable": true,
     "synthetic": {
       "ra": 19.281147,
@@ -2996,7 +2996,7 @@
       "KIC 9002278"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Kepler-62",
-    "notes": "K2V star at ~301 pc hosting five planets; Kepler-62 e and f (announced 2013) are sub-Neptune-sized worlds in the optimistic habitable zone, among the earliest confirmed candidate ocean worlds.",
+    "notes": "K2V star at ~980 ly hosting five planets; Kepler-62 e and f (announced 2013) are sub-Neptune-sized worlds in the optimistic habitable zone, among the earliest confirmed candidate ocean worlds.",
     "notable": true,
     "synthetic": {
       "ra": 18.880837,
