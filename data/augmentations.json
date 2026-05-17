@@ -62,7 +62,11 @@
     "notes": "White dwarf companion of Sirius. First white dwarf discovered (1862). Orbits Sirius A every ~50 years at ~20 AU.",
     "synthetic": {
       "parent": "Sirius A",
-      "offset_au": [14, 14, 0],
+      "offset_au": [
+        14,
+        14,
+        0
+      ],
       "dist": 2.6371,
       "mag": 8.44,
       "absmag": 11.18,
@@ -324,7 +328,11 @@
     "system": "40 Eridani",
     "synthetic": {
       "parent": "40 Eridani A",
-      "offset_au": [-300, 286, 0],
+      "offset_au": [
+        -300,
+        286,
+        0
+      ],
       "dist": 5.0098,
       "mag": 9.52,
       "absmag": 11.03,
@@ -340,7 +348,11 @@
     "system": "40 Eridani",
     "synthetic": {
       "parent": "40 Eridani A",
-      "offset_au": [-314, 300, 0],
+      "offset_au": [
+        -314,
+        300,
+        0
+      ],
       "dist": 5.0098,
       "mag": 11.24,
       "absmag": 12.75,
@@ -370,7 +382,11 @@
     "system": "70 Ophiuchi",
     "synthetic": {
       "parent": "70 Ophiuchi A",
-      "offset_au": [16, 16, 0],
+      "offset_au": [
+        16,
+        16,
+        0
+      ],
       "dist": 5.0834,
       "mag": 6.07,
       "absmag": 7.43,
@@ -567,7 +583,11 @@
     "system": "36 Ophiuchi",
     "synthetic": {
       "parent": "36 Ophiuchi A",
-      "offset_au": [60, 55, 0],
+      "offset_au": [
+        60,
+        55,
+        0
+      ],
       "dist": 5.9523,
       "mag": 5.03,
       "absmag": 6.16,
@@ -682,7 +702,7 @@
   "Gl 566A": {
     "wikipedia": "https://en.wikipedia.org/wiki/Xi_Bo%C3%B6tis",
     "name": "Xi Bootis",
-    "notes": "Wikipedia uses Xi Bootis (Xi Bo\u00f6tis). Nearest visible star in Bootes. BY Draconis variable. Young system (~200 Myr). Both components in one article.",
+    "notes": "Wikipedia uses Xi Bootis (Xi Boötis). Nearest visible star in Bootes. BY Draconis variable. Young system (~200 Myr). Both components in one article.",
     "system": "Xi Bootis"
   },
   "Gl 643": {
@@ -1603,7 +1623,7 @@
   },
   "Iklil": {
     "wikipedia": "https://en.wikipedia.org/wiki/Rho_Scorpii",
-    "notes": "Hot blue subgiant/main-sequence star in Scorpius, part of the Scorpius\u2013Centaurus association. The name 'Iklil' is from Arabic for 'crown', referring to the head of the scorpion."
+    "notes": "Hot blue subgiant/main-sequence star in Scorpius, part of the Scorpius–Centaurus association. The name 'Iklil' is from Arabic for 'crown', referring to the head of the scorpion."
   },
   "Rasalas": {
     "wikipedia": "https://en.wikipedia.org/wiki/Mu_Leonis",
@@ -1782,7 +1802,7 @@
     "system": "Algol",
     "name": "Algol B",
     "wikipedia": "https://en.wikipedia.org/wiki/Algol",
-    "notes": "The eclipsing companion of Algol. A K0IV subgiant that has transferred much of its mass to Algol A \u2014 paradoxically the less massive star is the more evolved one (the 'Algol paradox').",
+    "notes": "The eclipsing companion of Algol. A K0IV subgiant that has transferred much of its mass to Algol A — paradoxically the less massive star is the more evolved one (the 'Algol paradox').",
     "synthetic": {
       "x": 14.189,
       "y": 15.239,
@@ -2115,7 +2135,7 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Iota_Centauri",
     "notes": "White main-sequence star in Centaurus. Its proper name Kulou comes from a Chinese asterism meaning 'Sickle'.",
     "aliases": [
-      "K\u00fa L\u00f3u"
+      "Kú Lóu"
     ]
   },
   "Zubenelgenubi": {
@@ -2536,7 +2556,7 @@
   },
   "Nekkar": {
     "wikipedia": "https://en.wikipedia.org/wiki/Beta_Bo%C3%B6tis",
-    "notes": "Yellow giant marking the head of Bo\u00f6tes the Herdsman, about 235 light-years away. Known to flare occasionally in X-rays."
+    "notes": "Yellow giant marking the head of Boötes the Herdsman, about 235 light-years away. Known to flare occasionally in X-rays."
   },
   "Wasat": {
     "wikipedia": "https://en.wikipedia.org/wiki/Delta_Geminorum",
@@ -2667,12 +2687,12 @@
     "notes": "Eta Virginis, a close triple-star system in Virgo about 250 light-years away. The Arabic name refers to a corner of the sky."
   },
   "HIP 26220": {
-    "name": "Theta\u00b9 Orionis A",
+    "name": "Theta¹ Orionis A",
     "wikipedia": "https://en.wikipedia.org/wiki/Theta1_Orionis_A",
     "notes": "Brightest member of the Trapezium Cluster in apparent magnitude. A young massive O7 star embedded in the Orion Nebula (M42)."
   },
   "HIP 26221": {
-    "name": "Theta\u00b9 Orionis C",
+    "name": "Theta¹ Orionis C",
     "wikipedia": "https://en.wikipedia.org/wiki/Theta1_Orionis_C",
     "notes": "Most massive star in the Trapezium Cluster and the primary ionizing source of the Orion Nebula (M42). One of the most luminous O-type stars within 500 pc of Sol."
   },
@@ -2682,7 +2702,7 @@
       "2MASS J17284110-0034514"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Gaia_BH1",
-    "notes": "Sun-like G dwarf (Teff 5850 K, 0.93 M\u2609, [Fe/H] = -0.2) orbiting Gaia BH1 every 186 days. The luminous component of the nearest known black-hole binary. Discovery: El-Badry et al. 2023 (MNRAS 518, 1057).",
+    "notes": "Sun-like G dwarf (Teff 5850 K, 0.93 M☉, [Fe/H] = -0.2) orbiting Gaia BH1 every 186 days. The luminous component of the nearest known black-hole binary. Discovery: El-Badry et al. 2023 (MNRAS 518, 1057).",
     "system": "Gaia BH1",
     "synthetic": {
       "ra": 17.47807,
@@ -2701,7 +2721,7 @@
       "2MASS J13501675-5914203"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Gaia_BH2",
-    "notes": "K-giant (Teff 4600 K, ~1 M\u2609, R \u2248 7.8 R\u2609, [Fe/H] = -0.22) orbiting Gaia BH2 every 1,277 days. The widest stellar-mass black-hole binary known. Discovery: El-Badry et al. 2023 (MNRAS 521, 4323).",
+    "notes": "K-giant (Teff 4600 K, ~1 M☉, R ≈ 7.8 R☉, [Fe/H] = -0.22) orbiting Gaia BH2 every 1,277 days. The widest stellar-mass black-hole binary known. Discovery: El-Badry et al. 2023 (MNRAS 521, 4323).",
     "system": "Gaia BH2",
     "synthetic": {
       "ra": 13.83799,
@@ -2720,16 +2740,274 @@
       "ALS 10389"
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Gaia_BH3",
-    "notes": "Metal-poor giant ([Fe/H] = -2.56, Teff 6000 K, 0.76 M\u2609) orbiting Gaia BH3 on an 11.6-year orbit. Among the most metal-poor stars known to host a stellar-mass black hole. Member of the ED-2 stellar stream. Pre-Gaia identifier LS II +14 13. Discovery: Gaia Collaboration, Panuzzo et al. 2024 (A&A 686, L2).",
+    "notes": "Metal-poor giant ([Fe/H] = -2.56, Teff 6000 K, 0.76 M☉) orbiting Gaia BH3 on an 11.6-year orbit. Among the most metal-poor stars known to host a stellar-mass black hole. Member of the ED-2 stellar stream. Pre-Gaia identifier LS II +14 13. Discovery: Gaia Collaboration, Panuzzo et al. 2024 (A&A 686, L2).",
     "system": "Gaia BH3",
     "synthetic": {
-      "ra": 19.65520,
+      "ra": 19.6552,
       "dec": 14.9317,
       "dist": 590,
       "mag": 11.23,
       "absmag": 2.39,
       "ci": 0.65,
       "spect": "G III"
+    }
+  },
+  "TRAPPIST-1": {
+    "name": "TRAPPIST-1",
+    "aliases": [
+      "2MASS J23062928-0502285",
+      "2MUCD 12171",
+      "Gliese 4234",
+      "Gl 4234",
+      "K2-112"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/TRAPPIST-1",
+    "notes": "Ultracool red dwarf (M8V) at ~12.5 pc hosting seven confirmed terrestrial planets (TRAPPIST-1b through h) discovered 2015-2017; three lie in the conservative habitable zone. Too faint (V ≈ 18.8) to appear in the Tycho-2-based AT-HYG catalog; included here as a synthetic entry so its exoplanets can be surfaced.",
+    "notable": true,
+    "synthetic": {
+      "ra": 23.10817,
+      "dec": -5.0428,
+      "dist": 12.467,
+      "mag": 18.798,
+      "absmag": 18.32,
+      "ci": 2.05,
+      "spect": "M8V",
+      "lum": 0.000505,
+      "gaia": "2635476908753563008"
+    }
+  },
+  "Teegarden's Star": {
+    "name": "Teegarden's Star",
+    "aliases": [
+      "2MASS J02530084+1652532",
+      "SO J025300.5+165258",
+      "GAT 1370"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Teegarden%27s_Star",
+    "notes": "M7V ultracool dwarf at 3.83 pc — the third-closest known exoplanet host after Proxima Centauri and Barnard's Star. Hosts three confirmed terrestrial planets (Teegarden b, c, d) discovered 2019 via CARMENES radial velocities; b and c orbit in the conservative habitable zone. Too faint (V ≈ 15.1) to appear in the Tycho-2-based AT-HYG catalog.",
+    "notable": true,
+    "synthetic": {
+      "ra": 2.88461,
+      "dec": 16.8649024,
+      "dist": 3.83078,
+      "mag": 15.13,
+      "absmag": 17.21,
+      "ci": 1.96,
+      "spect": "M7V",
+      "lum": 0.00073,
+      "gaia": "35227046884571776"
+    }
+  },
+  "GJ 667 C": {
+    "name": "Gliese 667 C",
+    "aliases": [
+      "GJ 667 C",
+      "HR 6426 C",
+      "HD 156384 C",
+      "Wolf 7464 C"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Gliese_667",
+    "notes": "M1.5V third component of the Gliese 667 triple (~7.2 pc, K-K-M hierarchy). Hosts at least two confirmed planets (GJ 667 C b, c); c orbits in the conservative habitable zone. Up to seven planets have been proposed but several remain disputed. AT-HYG carries the bright A+B pair but lacks the C component; included synthetically so its planets can be surfaced.",
+    "notable": true,
+    "synthetic": {
+      "ra": 17.316737,
+      "dec": -34.9977651,
+      "dist": 7.24396,
+      "mag": 10.6,
+      "absmag": 11.3,
+      "ci": 1.5,
+      "spect": "M1.5V",
+      "lum": 0.0137,
+      "gaia": "5975663354131618304"
+    }
+  },
+  "LHS 3844": {
+    "name": "LHS 3844",
+    "aliases": [
+      "TIC 410153553",
+      "2MASS J22415310-6919387"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/LHS_3844",
+    "notes": "M4.5–M5 dwarf at 14.9 pc; hosts the rocky Earth-sized planet LHS 3844 b on an 11-hour orbit. JWST/Spitzer thermal mapping found no detectable atmosphere, strengthening the case that short-period rocky planets around M dwarfs are bare worlds. Too faint (V ≈ 15.2) for AT-HYG.",
+    "notable": true,
+    "synthetic": {
+      "ra": 22.699747,
+      "dec": -69.1721081,
+      "dist": 14.8846,
+      "mag": 15.24,
+      "absmag": 14.38,
+      "ci": 1.65,
+      "spect": "M5V",
+      "lum": 0.00263,
+      "gaia": "6385548541499112448"
+    }
+  },
+  "LP 791-18": {
+    "name": "LP 791-18",
+    "aliases": [
+      "2MASS J11024596-1623406",
+      "TIC 181804752"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/LP_791-18",
+    "notes": "Faint M6 dwarf at ~26 pc hosting three planets including LP 791-18 d — an Earth-size world believed to be volcanically active due to tidal heating from a nearby Neptune-mass companion (Peterson et al. 2023). The system is one of the strongest candidates for an active rocky exoplanet surface.",
+    "notable": true,
+    "synthetic": {
+      "ra": 11.046032,
+      "dec": -16.4064445,
+      "dist": 26.4927,
+      "mag": 16.91,
+      "absmag": 14.79,
+      "ci": 1.85,
+      "spect": "M6V",
+      "lum": 0.00094,
+      "gaia": "3562427951852172288"
+    }
+  },
+  "TOI-700": {
+    "name": "TOI-700",
+    "aliases": [
+      "TIC 150428135",
+      "2MASS J06282325-6534456"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/TOI-700",
+    "notes": "M2.5V dwarf at ~31 pc and the first TESS-discovered host of an Earth-sized habitable-zone planet (TOI-700 d, announced 2020). A fourth planet, TOI-700 e, was later confirmed inside the optimistic habitable zone. Too faint (V ≈ 13.2) to be in the AT-HYG / Tycho-2 sample.",
+    "notable": true,
+    "synthetic": {
+      "ra": 6.473048,
+      "dec": -65.5786149,
+      "dist": 31.1265,
+      "mag": 13.15,
+      "absmag": 10.68,
+      "ci": 1.52,
+      "spect": "M2.5V",
+      "lum": 0.0136,
+      "gaia": "5284517766615850752"
+    }
+  },
+  "K2-18": {
+    "name": "K2-18",
+    "aliases": [
+      "EPIC 201912552",
+      "2MASS J11301410+0735023"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/K2-18b",
+    "notes": "M2.5V dwarf at ~38 pc; hosts the sub-Neptune K2-18 b inside the conservative habitable zone. JWST NIRISS/NIRSpec transmission spectra (Madhusudhan et al. 2023) detected CH4 and CO2 and tentative DMS in its atmosphere, making it a leading 'hycean world' candidate.",
+    "notable": true,
+    "synthetic": {
+      "ra": 11.504009,
+      "dec": 7.5878315,
+      "dist": 38.0266,
+      "mag": 13.48,
+      "absmag": 10.58,
+      "ci": 1.52,
+      "spect": "M2.5V",
+      "lum": 0.0233,
+      "gaia": "3910747531814692736"
+    }
+  },
+  "Kepler-138": {
+    "name": "Kepler-138",
+    "aliases": [
+      "KOI-314",
+      "KIC 7603200"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Kepler-138",
+    "notes": "M1V dwarf at ~67 pc hosting four planets; Kepler-138 d (and d/c) show low densities consistent with substantial water mass fractions, making it a prototype 'water world' system (Piaulet et al. 2023).",
+    "notable": true,
+    "synthetic": {
+      "ra": 19.358761,
+      "dec": 43.2930645,
+      "dist": 66.8624,
+      "mag": 13.04,
+      "absmag": 8.91,
+      "ci": 1.45,
+      "spect": "M1V",
+      "lum": 0.046,
+      "gaia": "2102053446751282944"
+    }
+  },
+  "Kepler-16": {
+    "name": "Kepler-16",
+    "aliases": [
+      "KOI-1611",
+      "KIC 12644769"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Kepler-16",
+    "notes": "Eclipsing K-dwarf + M-dwarf binary at ~75 pc orbited by Kepler-16 (AB) b — the first unambiguously confirmed circumbinary 'Tatooine' planet (Doyle et al. 2011). The Saturn-mass planet transits both stars in a 229-day P-type orbit.",
+    "notable": true,
+    "synthetic": {
+      "ra": 19.271722,
+      "dec": 51.757229,
+      "dist": 75.0852,
+      "mag": 12.14,
+      "absmag": 7.76,
+      "ci": 1.0,
+      "spect": "K-M binary",
+      "lum": 0.2,
+      "gaia": "2133476355197071616"
+    }
+  },
+  "Kepler-186": {
+    "name": "Kepler-186",
+    "aliases": [
+      "KOI-571",
+      "KIC 8120608"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Kepler-186f",
+    "notes": "M1V dwarf at ~178 pc hosting five planets; Kepler-186 f (announced 2014) was the first Earth-sized planet confirmed inside the habitable zone of another star. Far below the Tycho-2 limit (V ≈ 15.1).",
+    "notable": true,
+    "synthetic": {
+      "ra": 19.910182,
+      "dec": 43.9549884,
+      "dist": 177.594,
+      "mag": 15.14,
+      "absmag": 8.89,
+      "ci": 1.45,
+      "spect": "M1V",
+      "lum": 0.045,
+      "gaia": "2079000330051813504"
+    }
+  },
+  "Kepler-22": {
+    "name": "Kepler-22",
+    "aliases": [
+      "KOI-87",
+      "KIC 10593626"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Kepler-22b",
+    "notes": "G5V star at ~195 pc; host of Kepler-22 b (2011), the first confirmed Kepler planet to orbit in the habitable zone. A sub-Neptune (~2.4 R⊕) on a 290-day orbit.",
+    "notable": true,
+    "synthetic": {
+      "ra": 19.281147,
+      "dec": 47.8841427,
+      "dist": 194.642,
+      "mag": 11.75,
+      "absmag": 5.3,
+      "ci": 0.68,
+      "spect": "G5V",
+      "lum": 0.74,
+      "gaia": "2127941757262806656"
+    }
+  },
+  "Kepler-62": {
+    "name": "Kepler-62",
+    "aliases": [
+      "KOI-701",
+      "KIC 9002278"
+    ],
+    "wikipedia": "https://en.wikipedia.org/wiki/Kepler-62",
+    "notes": "K2V star at ~301 pc hosting five planets; Kepler-62 e and f (announced 2013) are sub-Neptune-sized worlds in the optimistic habitable zone, among the earliest confirmed candidate ocean worlds.",
+    "notable": true,
+    "synthetic": {
+      "ra": 18.880837,
+      "dec": 45.3496992,
+      "dist": 300.874,
+      "mag": 13.97,
+      "absmag": 6.58,
+      "ci": 0.92,
+      "spect": "K2V",
+      "lum": 0.21,
+      "gaia": "2107001283431633408"
     }
   }
 }

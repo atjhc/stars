@@ -18,7 +18,10 @@ Tiers:
 
 Synthetic companions: augmentation entries with a `synthetic` block create
 brand-new stars (not in the source catalog) using the supplied position +
-photometric data. Used for famous companions missing from AT-HYG (e.g. Sirius B).
+photometric data. Used for famous companions missing from AT-HYG (e.g. Sirius B)
+and faint exoplanet hosts below the Tycho-2 limit (e.g. TRAPPIST-1). Add a
+`synthetic.gaia` field to also surface the host's NASA Archive planets — see
+`scripts/fetch-exoplanets.py`.
 
 Usage:
     python3 scripts/build-catalog.py /path/to/athyg_v33.csv data/augmentations.json dist/tiles/

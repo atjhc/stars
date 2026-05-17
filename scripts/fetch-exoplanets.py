@@ -28,6 +28,7 @@ ATHYG_PARTS = [
     REPO / "vendor/athyg/data/athyg_v33-1.csv.gz",
     REPO / "vendor/athyg/data/athyg_v33-2.csv.gz",
 ]
+AUGMENTATIONS = REPO / "data/augmentations.json"
 OUTPUT = REPO / "dist/tiles/exoplanets.json"
 
 # Columns pulled from the Exoplanet Archive's PSCompPars view (one row
@@ -103,6 +104,23 @@ def build_gaia_index() -> dict[str, list[str]]:
                 ns = names_for(row)
                 if ns:
                     gaia_to_names[gaia] = ns
+
+    # Augmentation-injected synthetic stars (TRAPPIST-1, etc.) can supply
+    # a Gaia DR3 ID via their `synthetic.gaia` field so their Archive
+    # planets join the same way Tycho-2-resolved hosts do.
+    with open(AUGMENTATIONS) as f:
+        augs = json.load(f)
+    for key, aug in augs.items():
+        synth = aug.get("synthetic") if isinstance(aug, dict) else None
+        if not synth:
+            continue
+        gaia = (synth.get("gaia") or "").strip()
+        if not gaia:
+            continue
+        ns = [aug.get("name") or key, *(aug.get("aliases") or [])]
+        ns = [n for n in ns if n]
+        if ns:
+            gaia_to_names[gaia] = ns
     return gaia_to_names
 
 

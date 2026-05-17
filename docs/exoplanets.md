@@ -76,6 +76,40 @@ Re-run after the Archive updates:
 python3 scripts/fetch-exoplanets.py
 ```
 
+### Hosts missing from AT-HYG
+
+The Tycho-2-based AT-HYG catalog cuts out at V ≈ 12, which excludes
+many famous exoplanet hosts (TRAPPIST-1 at V≈18.8, Teegarden's Star
+at V≈15, the entire Kepler/K2/TOI faint end). For these, add a
+synthetic entry in `data/augmentations.json` with a `synthetic.gaia`
+field carrying the Gaia DR3 source ID — `fetch-exoplanets.py` reads
+augmentations and treats those entries the same as AT-HYG rows when
+building the gaia → names index. Example:
+
+```json
+"TRAPPIST-1": {
+  "name": "TRAPPIST-1",
+  "aliases": ["2MASS J23062928-0502285", "Gliese 4234"],
+  "wikipedia": "...",
+  "notes": "...",
+  "notable": true,
+  "synthetic": {
+    "ra": 23.10817, "dec": -5.0428, "dist": 12.467,
+    "mag": 18.798, "absmag": 18.32, "ci": 2.05,
+    "spect": "M8V", "lum": 0.000505,
+    "gaia": "2635476908753563008"
+  }
+}
+```
+
+After editing, rebuild and re-fetch:
+
+```sh
+python3 scripts/build-catalog.py data/augmentations.json dist/tiles/ \
+  vendor/athyg/data/athyg_v33-1.csv.gz vendor/athyg/data/athyg_v33-2.csv.gz
+python3 scripts/fetch-exoplanets.py
+```
+
 ## Composition classes
 
 The class is a *cautious* call from radius and (when available)
