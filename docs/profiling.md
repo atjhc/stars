@@ -193,6 +193,47 @@ always.
 
 ### Landed
 
+**Drop the always-awake keep-frame for selected planets**
+(`src/planets.ts`). Selecting any planet/moon/dwarf used to register
+a permanent `() => selectedPlanet !== null` keep-frame predicate so
+rotation animated visibly. Rotation math is already time-based
+(phase is correct on any wake), so the loop was burning 60 fps of
+GPU just to scrub a 0.004°/sec Earth turn that's well below pixel-
+resolvable motion. Drop the predicate: when nothing else needs to
+animate, the loop sleeps after the 300 ms input grace; any
+interaction (camera, scroll, hover) wakes it and the planet snaps
+to its true current phase. Verified by `requestAnimationFrame`
+schedule count: 0 calls in 3s idle with Earth focused; 24 calls
+during a 500 ms wheel event then idle again.
+
+**Sleep the render loop when the debug panel is collapsed**
+(`src/debug.ts`, `src/main.ts`). `?debug=1` used to force `setAlwaysOn`
+so the FPS/MS/MB graphs and live camera readout kept ticking. The
+overlay is hidden when the panel is collapsed, so the always-on was
+pure thermal cost in that state. Replace with
+`registerKeepFrame(isDebugPanelOpen)`: continuous frames while the
+panel is visible, normal wake-on-demand idling once collapsed. The
+bug-button click handler kicks the loop on open so the next frame
+fires immediately; `tickDebug` early-returns when not open so passes
+that hold the loop awake for other reasons (camera anim, tile fade)
+don't waste DOM writes. Bench mode keeps `setAlwaysOn(true)` — the
+deterministic trajectory still needs continuous frames.
+
+**Skip the lens flare composer pass when no flares are active**
+(`src/lensflare.ts`). `lensFlarePass` was wired in `main.ts` as an
+always-enabled fullscreen `ShaderPass` in the composer chain — running
+every frame regardless of whether anything was bright enough to flare.
+GPU bench (15 s, 1800 frames) showed `composer.ShaderPass` at 2
+calls/frame totaling ~4.2 s of GPU shading even when all 8 flare slots
+were zero. Move the candidate scan out of the `if (pass.enabled)` self-
+gate, make `updateLensFlares` the single arbiter, and set
+`pass.enabled = n > 0`. EffectComposer skips disabled passes, so
+interstellar / deep-zoom views (almost all of typical usage) now pay
+zero GPU cost for this pass. Bench p95 5.1 → 4.8 ms (-6%); p99
+5.4 → 5.1 ms (-6%); GPU ShaderPass calls/frame 2 → 1. CPU `consider`
+also reordered to do the cheap `apparentMag` cutoff before the
+projection matrix — ~99% of the ~270 notables exit on the cheap path.
+
 **Mobile fps cap at 30** (`src/renderLoop.ts`). Capping below the
 device's max refresh rate keeps thermals down: each frame finishes
 well inside its 33 ms budget, the GPU sits idle for the rest of the

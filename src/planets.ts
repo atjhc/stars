@@ -1427,7 +1427,8 @@ export async function initPlanetLabels(): Promise<void> {
   registerSearchKindAlias("a", "planet", ["asteroid"], "Asteroid");
   registerSearchKindAlias("m", "planet", ["moon"], "Moon");
 
-  // Keep the wake-on-demand loop alive while a planet is selected so
-  // rotation animates visibly; phase is still correct on any wake.
-  registerKeepFrame(() => selectedPlanet !== null);
+  // Planet rotation is time-based, so phase is always correct on the
+  // next wake — no keep-frame needed. Staying at 60 fps just to animate
+  // ~0.004°/sec for Earth is invisible motion at full thermal cost.
+  // The loop wakes naturally on any interaction (camera, hover, input).
 }

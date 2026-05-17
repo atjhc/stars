@@ -53,7 +53,7 @@ import {
   registerScreenOccluder, clearFrameOccluders, onSelectionChanged, clearHoverExcept, getHandlerSelectedName,
   getHandlerByType, handlerTypeForSearchKind,
 } from "./labelRegistry.ts";
-import { initDebug, debugEnabled, benchEnabled, gpuTimerEnabled, debug, onDebugChange, tickDebug, statsBegin, statsEnd, statsPhase, refreshDebugPanel } from "./debug.ts";
+import { initDebug, debugEnabled, benchEnabled, gpuTimerEnabled, debug, onDebugChange, tickDebug, isDebugPanelOpen, statsBegin, statsEnd, statsPhase, refreshDebugPanel } from "./debug.ts";
 import { runBench } from "./bench.ts";
 import {
   initLabelCanvas, renderLabelCanvas, setHitTargetsOverlay, setCanvasLabelsVisible,
@@ -70,7 +70,7 @@ import {
 } from "./starfield.ts";
 import { animateTo } from "./scene.ts";
 import { focusTarget } from "./systemDispatch.ts";
-import { startRenderLoop, bumpInput, setAlwaysOn } from "./renderLoop.ts";
+import { startRenderLoop, bumpInput, setAlwaysOn, registerKeepFrame } from "./renderLoop.ts";
 import { initGpuTimer, gpuPhase, drainGpuQueries, wrapComposerPasses } from "./gpuTimer.ts";
 import { lensFlarePass, updateLensFlares } from "./lensflare.ts";
 import {
@@ -779,8 +779,12 @@ if (gpuTimerEnabled) {
 }
 if (benchEnabled) runBench();
 
-// Bench + debug need continuous frames for sampling / live stats graphs.
-if (benchEnabled || debugEnabled) setAlwaysOn(true);
+// Bench needs continuous frames for the deterministic trajectory.
+// Debug only needs them while the panel is open so the FPS / phase
+// graphs keep ticking; collapsing the panel lets the render loop
+// sleep with the rest of the wake-on-demand system.
+if (benchEnabled) setAlwaysOn(true);
+else if (debugEnabled) registerKeepFrame(isDebugPanelOpen);
 
 // Diagnostic: Bun's dev server forwards `window.onerror` events as
 // "Script error." when the offending script is CORS-tainted (the HMR

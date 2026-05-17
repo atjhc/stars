@@ -212,16 +212,20 @@ function consider(obj: THREE.Object3D, isFocused: boolean): void {
   const star = obj.userData as Star;
   if (star.absmag === undefined || star.lum === undefined || star.ci === undefined) return;
 
+  // Cheap brightness gate first — apparentMag is one log10, projection
+  // is a 4×4 matrix-vector plus normalize. Almost every notable misses
+  // the cutoff at typical camera positions, so the gate prunes ~99% of
+  // the loop before paying for projection.
+  const camDist = Math.max(camera.position.distanceTo(obj.position), 1e-20);
+  const mag = apparentMag(star.absmag, camDist);
+  if (mag > FLARE_MAG_CUTOFF) return;
+
   projectToScreenUV(obj.position, screenUV);
   if (screenUV.behind) return;
   // No on-screen bounds check — when the source slides just off-frame
   // the f0 halo and ghost chain still extend onto the visible viewport,
   // so cutting them off abruptly looks wrong. Far-off sources contribute
   // negligibly because of f0's 1/r falloff.
-
-  const camDist = Math.max(camera.position.distanceTo(obj.position), 1e-20);
-  const mag = apparentMag(star.absmag, camDist);
-  if (mag > FLARE_MAG_CUTOFF) return;
 
   const flux = Math.exp(POGSON * (FLARE_REF_MAG - mag));
   const intensity = Math.min(INTENSITY_CEILING, flux);
@@ -247,27 +251,32 @@ function consider(obj: THREE.Object3D, isFocused: boolean): void {
 }
 
 export function updateLensFlares(width: number, height: number): void {
-  let n = 0;
+  candidates.length = 0;
 
-  if (lensFlarePass.enabled) {
-    aspectUniform.value = width / height;
-    candidates.length = 0;
+  // notableObjects covers tier-0 stars (Sol + ~270 bright named stars).
+  // Also consider the currently-focused star — non-tier-0 exoplanet
+  // hosts (Chalawan, Tau Ceti, …) aren't in notableObjects, so without
+  // this the flare never fires when zooming inside their systems.
+  const selected = getSelectedMesh();
+  for (const obj of notableObjects) consider(obj, obj === selected);
+  if (selected && !isNotableObject(selected)) consider(selected, true);
 
-    // notableObjects covers tier-0 stars (Sol + ~270 bright named stars).
-    // Also consider the currently-focused star — non-tier-0 exoplanet
-    // hosts (Chalawan, Tau Ceti, …) aren't in notableObjects, so without
-    // this the flare never fires when zooming inside their systems.
-    const selected = getSelectedMesh();
-    for (const obj of notableObjects) consider(obj, obj === selected);
-    if (selected && !isNotableObject(selected)) consider(selected, true);
+  const n = Math.min(MAX_FLARES, candidates.length);
 
-    candidates.sort((a, b) => b.rank - a.rank);
-    n = Math.min(MAX_FLARES, candidates.length);
-    for (let i = 0; i < n; i++) {
-      const c = candidates[i]!;
-      flaresUniform.value[i]!.set(c.x, c.y, c.intensity, c.size);
-    }
+  // Skip the fullscreen pass entirely when nothing made the brightness
+  // cutoff — EffectComposer respects disabled passes, so this turns
+  // interstellar / deep-zoom views into a no-op for the GPU.
+  if (n === 0) {
+    lensFlarePass.enabled = false;
+    return;
   }
+  lensFlarePass.enabled = true;
 
+  aspectUniform.value = width / height;
+  candidates.sort((a, b) => b.rank - a.rank);
+  for (let i = 0; i < n; i++) {
+    const c = candidates[i]!;
+    flaresUniform.value[i]!.set(c.x, c.y, c.intensity, c.size);
+  }
   for (let i = n; i < MAX_FLARES; i++) flaresUniform.value[i]!.set(0, 0, 0, 0);
 }

@@ -13,6 +13,7 @@ import { registerPanel, setOpenPanel, closePanel } from "./panelManager.ts";
 import { getSelectedSystem, getSelectedMesh } from "./systemStore.ts";
 import type { Star } from "./types.ts";
 import { setStatsPhaseImpl } from "./statsPhase.ts";
+import { kick } from "./renderLoop.ts";
 
 type ToggleKey =
   | "textureGlow"   // sample glow from a mipmapped texture instead of math
@@ -496,9 +497,17 @@ export function statsPhase<T>(name: string, fn: () => T): T {
   return statsKit ? statsKit.phase(name, fn) : fn();
 }
 
-// Per-frame refresh — only the live camera block rewrites, not the full panel.
+// Per-frame refresh — only the live camera block rewrites, not the full
+// panel. Skip the DOM writes when the panel is collapsed; the render
+// loop's keep-frame predicate also gates on this so we usually aren't
+// running frames at all in that state.
 export function tickDebug() {
+  if (!isDebugPanelOpen()) return;
   renderCamera();
+}
+
+export function isDebugPanelOpen(): boolean {
+  return panel?.classList.contains("open") ?? false;
 }
 
 // External re-render trigger — used when a tuned value (currently just
@@ -566,7 +575,13 @@ export function initDebug() {
   bugBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (panel!.classList.contains("open")) closePanel("debug");
-    else { panel!.classList.add("open"); setOpenPanel("debug"); }
+    else {
+      panel!.classList.add("open");
+      setOpenPanel("debug");
+      // Wake the render loop so the keep-frame predicate sees the
+      // open state and continues stepping while the panel is visible.
+      kick();
+    }
   });
   registerPanel("debug", () => panel!.classList.remove("open"));
 
