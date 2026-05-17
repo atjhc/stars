@@ -176,17 +176,18 @@ export function selectStar(target: THREE.Object3D, updateDetailPanel: () => void
   setSelectedMesh(target);
   const star = target.userData as Star;
   setPinnedTile(star.tile ?? null);
-  // Per-star zoom floor: a giant like Betelgeuse gets a larger floor
-  // than a red dwarf because its physical radius is much greater. Set
-  // BEFORE animateTo so its default toRadius picks up the new floor via
-  // getEffectiveMinOrbit.
+  // Per-star arrival: framed at the standard 15% disc fill. The orbit
+  // floor is separately set to the star's photosphere radius so the
+  // user can scroll-zoom all the way in — at radius distance the disc
+  // diameter spans the full sky, which is the natural "you're at the
+  // surface" stop. Useful for visualizing exoplanets close to a giant.
   const radius = starRadiusScene(star.lum, star.ci);
-  const viewDist = computeStarMinOrbit(radius);
-  setMinOrbitOverride(viewDist);
+  const arrivalDist = computeStarMinOrbit(radius);
+  setMinOrbitOverride(radius);
   addRecent(star.name);
   refreshSearch();
   setLabelsDirty(true);
-  animateTo(target.position, viewDist);
+  animateTo(target.position, arrivalDist);
   updateLabelVisibility();
   setLastHoveredMesh(null);
   updateDetailPanel();

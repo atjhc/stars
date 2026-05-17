@@ -11,7 +11,7 @@ import {
   linkMeshToCanvasLabel, unlinkMeshFromCanvasLabel,
 } from "./labelCanvas.ts";
 import {
-  BYTES_PER_STAR, createTileMesh, decodeTileBinary,
+  BYTES_PER_STAR, createTileMesh, decodeTileBinary, disposeStarTileMesh,
   magLimitUniform, DEFAULT_MAG_LIMIT, setMagLimit, apparentMag,
   getHoveredWorldPos,
 } from "./stars.ts";
@@ -615,8 +615,7 @@ function evictGeometryTile(path: string) {
     const fading = fadingOutTiles.get(path);
     if (fading) {
       tileMeshGroup.remove(fading.mesh);
-      fading.mesh.geometry.dispose();
-      (fading.mesh.material as THREE.Material).dispose();
+      disposeStarTileMesh(fading.mesh);
       fadingOutTiles.delete(path);
     }
   }, TILE_FADE_MS);

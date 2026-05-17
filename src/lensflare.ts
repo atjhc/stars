@@ -208,7 +208,7 @@ interface Candidate {
 const candidates: Candidate[] = [];
 const screenUV: ScreenUV = { u: 0, v: 0, behind: false };
 
-function consider(obj: THREE.Object3D): void {
+function consider(obj: THREE.Object3D, isFocused: boolean): void {
   const star = obj.userData as Star;
   if (star.absmag === undefined || star.lum === undefined || star.ci === undefined) return;
 
@@ -229,7 +229,13 @@ function consider(obj: THREE.Object3D): void {
   const radius = starRadiusScene(star.lum, star.ci);
   const discPx = (radius / camDist) * F_HALF_TAN_INV * halfViewportPxUniform.value;
   const sizeRaw = Math.sqrt(discPx / REFERENCE_DISC_PX);
-  const size = Math.min(MAX_SIZE, Math.max(MIN_SIZE, sizeRaw));
+  // MAX_SIZE keeps Sol's halo from overpowering inner-planet views
+  // where the camera is *near* a planet but Sol is the flare source.
+  // When the user has focused the star itself, lift the cap so the
+  // halo grows with the disc as you fly in — otherwise the flare
+  // looks identical at any close distance even as the disc balloons.
+  const sizeFloored = Math.max(MIN_SIZE, sizeRaw);
+  const size = isFocused ? sizeFloored : Math.min(MAX_SIZE, sizeFloored);
 
   candidates.push({
     x: screenUV.u,
@@ -252,8 +258,8 @@ export function updateLensFlares(width: number, height: number): void {
     // hosts (Chalawan, Tau Ceti, …) aren't in notableObjects, so without
     // this the flare never fires when zooming inside their systems.
     const selected = getSelectedMesh();
-    for (const obj of notableObjects) consider(obj);
-    if (selected && !isNotableObject(selected)) consider(selected);
+    for (const obj of notableObjects) consider(obj, obj === selected);
+    if (selected && !isNotableObject(selected)) consider(selected, true);
 
     candidates.sort((a, b) => b.rank - a.rank);
     n = Math.min(MAX_FLARES, candidates.length);

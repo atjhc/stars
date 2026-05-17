@@ -38,7 +38,7 @@ const LABEL_GAP_FULL_DISC_PX = 20;
 export function starLabelMargin(discPx: number, halfBillPx: number): number {
   const t = Math.min(discPx / LABEL_GAP_FULL_DISC_PX, 1);
   const gap = THREE.MathUtils.lerp(LABEL_GAP_NEAR_PX, LABEL_DISC_BUFFER_PX, t);
-  return Math.min(halfBillPx + gap, window.innerHeight);
+  return halfBillPx + gap;
 }
 
 const collapsed = new Set<THREE.Object3D>();
@@ -394,7 +394,12 @@ export function updateLabels(
     }
 
     const nearFade = THREE.MathUtils.smoothstep(camDist, NEAR_LABEL_FADE_NEAR_SCENE, NEAR_LABEL_FADE_FAR_SCENE);
-    if (nearFade <= 0) {
+    // Highlighted stars stay visible at any range — the user explicitly
+    // focused them. starLabelMargin grows with the disc so the label
+    // tracks the rim; once the disc exceeds the viewport the label
+    // slides off the bottom edge (which is the right outcome — the
+    // disc has covered every available pixel anyway).
+    if (nearFade <= 0 && !isHighlighted) {
       target.visible = false;
       hideCanvasLabel(canvasId);
       return;
@@ -415,7 +420,7 @@ export function updateLabels(
       target.visible = true;
       const glow = starGlowCanvas(star.ci);
       updateCanvasLabel(canvasId, {
-        opacityTarget: nearFade,
+        opacityTarget: 1.0,
         pinned: !yieldToOverlay,
         hidden: false,
         rank: 500,

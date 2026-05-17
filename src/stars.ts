@@ -41,6 +41,19 @@ export function computeStarMinOrbit(radius: number, maxFraction = 0.15): number 
 //   appMag = absMag + 5·log10(camDist / 10pc)
 
 export const DISC_SCALE = 8.0;
+// Half-life of the disc-scale taper, in pixels of *physical* angular
+// radius. The 8× DISC_SCALE makes distant sub-pixel stars visible but
+// at close range it inflates the disc 8× past the star's true angular
+// size — flying close to a giant fills the screen long before the
+// camera is anywhere near the surface. Smoothly taper the scale from
+// DISC_SCALE → 1.0 as the physical disc grows, keeping the function
+// monotonic in 1/camDist so visual size always grows as you fly in.
+export const DISC_TAPER_PX = 20.0;
+// Corona thickness as a fraction of disc radius for close-up giants.
+// Floored by the brightness-driven HALO_FLOOR_PX term so distant stars
+// keep their bright pinpoint glow. Mirrored into the GLSL via the
+// vertex shader constant injection (same pattern as DISC_TAPER_PX).
+export const CORONA_DISC_FRAC = 0.08;
 
 // Lifts near-camera star intensity so cluster members and foreground
 // stars read on dim/mobile displays without altering the distant field.
@@ -112,8 +125,9 @@ export function computeStarScreenMetrics(
   // see zeroed extents to avoid reserving real estate for invisible stars.
   if (appMag >= magLimit) return ZERO_METRICS;
 
-  const angRadius = (radius * DISC_SCALE) / safeDist;
-  const discPx = angRadius * F_HALF_TAN_INV * halfViewportPxUniform.value;
+  const physicalDiscPx = (radius / safeDist) * F_HALF_TAN_INV * halfViewportPxUniform.value;
+  const effectiveScale = 1 + (DISC_SCALE - 1) / (1 + physicalDiscPx / DISC_TAPER_PX);
+  const discPx = physicalDiscPx * effectiveScale;
 
   const rawBrightness = Math.max(0.1, (magLimit - appMag) * 0.25);
   // Match the shader's smoothstep(uMagLimit-1.5, uMagLimit, appMag).
@@ -122,7 +136,10 @@ export function computeStarScreenMetrics(
   const foregroundBoost = 1 + FOREGROUND_BOOST * (1 - THREE.MathUtils.smoothstep(safeDist, FOREGROUND_NEAR, FOREGROUND_FAR));
   const intensity = softSaturate(rawBrightness * tierFade * foregroundBoost, INTENSITY_KNEE, INTENSITY_HEADROOM);
 
-  const coronaPx = HALO_FLOOR_PX * Math.max(1.0, Math.min(2.5, 0.5 + 0.3 * rawBrightness));
+  const coronaPx = Math.max(
+    HALO_FLOOR_PX * THREE.MathUtils.clamp(0.5 + 0.3 * rawBrightness, 1, 2.5),
+    discPx * CORONA_DISC_FRAC,
+  );
   return { discPx, coronaPx, halfBillPx: discPx + coronaPx, intensity, rawBrightness };
 }
 
@@ -148,6 +165,8 @@ const vertexShader = `
 
   ${F_HALF_TAN_INV_GLSL}
   const float DISC_SCALE = ${DISC_SCALE.toFixed(2)};
+  const float DISC_TAPER_PX = ${DISC_TAPER_PX.toFixed(2)};
+  const float CORONA_DISC_FRAC = ${CORONA_DISC_FRAC.toFixed(2)};
   const float HALO_FLOOR_PX = ${HALO_FLOOR_PX.toFixed(1)};
   const float FOREGROUND_BOOST = ${FOREGROUND_BOOST.toFixed(2)};
   const float FOREGROUND_NEAR = ${FOREGROUND_NEAR.toFixed(2)};
@@ -171,9 +190,12 @@ const vertexShader = `
     vec3 viewPos = targetToView(instancePos - uLocalTarget);
     float camDist = max(-viewPos.z, 1e-20);
 
-    // Physical angular size on screen.
-    float angRadius = instanceRadius * DISC_SCALE / camDist;
-    float discPx = angRadius * F_HALF_TAN_INV * uHalfViewportPx;
+    // Physical angular size on screen, with the DISC_SCALE → 1.0
+    // taper described next to the CPU constant. Keep formula in
+    // lockstep with computeStarScreenMetrics.
+    float physicalDiscPx = instanceRadius / camDist * F_HALF_TAN_INV * uHalfViewportPx;
+    float effectiveScale = 1.0 + (DISC_SCALE - 1.0) / (1.0 + physicalDiscPx / DISC_TAPER_PX);
+    float discPx = physicalDiscPx * effectiveScale;
     vDiscPx = discPx;
 
     // Apparent magnitude via distance modulus.
@@ -200,9 +222,14 @@ const vertexShader = `
     float foregroundBoost = 1.0 + FOREGROUND_BOOST * (1.0 - smoothstep(FOREGROUND_NEAR, FOREGROUND_FAR, camDist));
     vIntensity = softSaturate(rawBrightness * tierFade * hoverMul * foregroundBoost, INTENSITY_KNEE, INTENSITY_HEADROOM);
 
-    // Halo rim thickness — brightness-driven, bounded, additive to disc.
-    // For a sub-pixel star this is the entire visible element.
-    float coronaPx = HALO_FLOOR_PX * clamp(0.5 + 0.3 * rawBrightness, 1.0, 2.5);
+    // Halo rim thickness — brightness-driven for sub-pixel/distant
+    // stars (the floor), proportional to the disc for close giants
+    // (so the atmospheric glow grows with the star instead of staying
+    // a thin rim on top of a screen-filling disc).
+    float coronaPx = max(
+      HALO_FLOOR_PX * clamp(0.5 + 0.3 * rawBrightness, 1.0, 2.5),
+      discPx * CORONA_DISC_FRAC
+    );
     float halfBillPx = discPx + coronaPx;
     vHalfBillboardPx = halfBillPx;
 
@@ -238,7 +265,11 @@ const fragmentShader = `
     float discMask = smoothstep(vDiscPx + 0.5, vDiscPx - 0.5, rPx) * vTierFade;
     float r2 = (vDiscPx > 0.0) ? (rPx * rPx) / (vDiscPx * vDiscPx) : 1.0;
     float inside = max(0.0, 1.0 - r2);
-    float limbDark = 1.0 - 0.6 * (1.0 - sqrt(inside));
+    // Limb-darkening coefficient — physically the visible-band value
+    // is ~0.6, but at close range any meaningful darkening reads as
+    // a dark rim against the bright corona. Keep a small amount for
+    // subtle limb character without crescent shadow.
+    float limbDark = 1.0 - 0.15 * (1.0 - sqrt(inside));
     vec3 discColor = vColor * limbDark;
 
     // Halo: GLOW_GLSL profile normalized across the corona rim. A fixed
@@ -251,7 +282,14 @@ const fragmentShader = `
     const float CORONA_PEAK_OFFSET = 0.15;
     float coronaT = CORONA_PEAK_OFFSET + (1.0 - CORONA_PEAK_OFFSET) * linearT;
     vec2 g = glowAt(coronaT);
-    float glowIntensity = g.x * vIntensity;
+    // Soften the halo as the disc dominates the screen. vIntensity
+    // soft-saturates near close range, so a fixed-thickness corona
+    // would paint a hard bright rim at the disc edge. Reducing the
+    // peak (but not to zero) keeps a visible outer-atmosphere glow.
+    // Pairs with the proportional coronaPx widening below so the
+    // glow spreads outward as a soft halo instead of a thin ring.
+    float haloFade = mix(1.0, 0.25, smoothstep(40.0, 200.0, vDiscPx));
+    float glowIntensity = g.x * vIntensity * haloFade;
     // Halo retains spectral hue until the core is truly saturated.
     // The previous 0.3→1.0 range bleached almost every star to white,
     // erasing the B-V → temperature → color mapping for the halo (which
@@ -335,6 +373,63 @@ function createMaterial(
   });
 }
 
+// Depth-only pre-pass material. Reuses the star vertex shader so the
+// quad sizing matches the additive pass exactly; the fragment shader
+// writes depth where the disc is solid and discards halo fragments
+// (which would otherwise occlude background stars under their soft
+// glow). Three.js renders this opaque material before the transparent
+// additive material, so the depth buffer is already populated when
+// the color pass runs and distant stars behind a foreground disc
+// fail the depth test instead of additively peeking through the
+// limb-darkened edge.
+const occlusionFragmentShader = `
+  uniform float uTileOpacity;
+  varying float vDiscPx;
+  varying float vHalfBillboardPx;
+  varying vec2 vUv;
+
+  void main() {
+    // Don't occlude while the tile is still fading in or has started
+    // fading out — the additive color would otherwise be invisible
+    // while the depth still hides what's behind it.
+    if (uTileOpacity < 0.5) discard;
+    float rUv = length((vUv - 0.5) * 2.0);
+    float rPx = rUv * vHalfBillboardPx;
+    if (rPx > vDiscPx - 0.5) discard;
+    gl_FragColor = vec4(0.0);
+  }
+`;
+
+function createOcclusionMaterial(
+  opacityUniform: THREE.IUniform<number>,
+  localTargetUniform: THREE.IUniform<THREE.Vector3>,
+  localHoveredPosUniform: THREE.IUniform<THREE.Vector3>,
+): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    // Mirrors the additive material's uniforms because both share the
+    // same vertex shader (which references all of them). The fragment
+    // shader uses only uTileOpacity; the rest are kept so the shader
+    // compiles and stays in lockstep with createMaterial.
+    uniforms: {
+      uMagLimit: magLimitUniform,
+      uHalfViewportPx: halfViewportPxUniform,
+      uTileOpacity: opacityUniform,
+      uLocalTarget: localTargetUniform,
+      uStarCameraOffset: starCameraOffsetUniform,
+      uStarViewRotation: starViewRotationUniform,
+      uLocalHoveredPos: localHoveredPosUniform,
+      uHoveredActive: hoveredActiveUniform,
+      uHoverBoost: { value: HOVER_BOOST },
+    },
+    vertexShader,
+    fragmentShader: occlusionFragmentShader,
+    transparent: false,
+    depthWrite: true,
+    depthTest: true,
+    colorWrite: false,
+  });
+}
+
 export function createTileMesh(
   data: TileInstanceData,
   opacityUniform: THREE.IUniform<number>,
@@ -354,7 +449,28 @@ export function createTileMesh(
 
   const mesh = new THREE.Mesh(geometry, createMaterial(opacityUniform, localTargetUniform, localHoveredPosUniform));
   mesh.frustumCulled = false;
+
+  // Depth-only sibling sharing the same geometry. Three.js sorts it
+  // into the opaque pass (renders before the additive sibling), so the
+  // disc's depth is set before the color pass runs.
+  const occlusionMesh = new THREE.Mesh(geometry, createOcclusionMaterial(opacityUniform, localTargetUniform, localHoveredPosUniform));
+  occlusionMesh.frustumCulled = false;
+  mesh.add(occlusionMesh);
+
   return mesh;
+}
+
+// Dispose a tile mesh returned by createTileMesh. The geometry is
+// shared with the occlusion child, so it's disposed once on the
+// parent and each child's material is disposed individually.
+export function disposeStarTileMesh(mesh: THREE.Mesh): void {
+  mesh.geometry.dispose();
+  (mesh.material as THREE.Material).dispose();
+  for (const child of mesh.children) {
+    if (child instanceof THREE.Mesh) {
+      (child.material as THREE.Material).dispose();
+    }
+  }
 }
 
 // ─── Selected-star overlay ───────────────────────────────────────────────
