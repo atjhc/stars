@@ -47,7 +47,7 @@ import { initSkyboxDebug } from "./skyboxDebug.ts";
 import { initBlackHoleLabels } from "./blackholes.ts";
 import { initNeutronStarLabels, renderNeutronStars } from "./neutronstars.ts";
 import { initPlanetLabels, pickPlanetAt, toggleOrbits, setOrbitsVisible, getOrbitsVisible } from "./planets.ts";
-import { setupLayersControl } from "./layersControl.ts";
+import { setupLayersControl, type LayersControl, type LayerId } from "./layersControl.ts";
 import {
   setAllLabelsVisible, updateAllLabels, clearAllSelections, selectByType,
   registerScreenOccluder, clearFrameOccluders, onSelectionChanged, clearHoverExcept, getHandlerSelectedName,
@@ -408,30 +408,21 @@ function adjustMagLimit(dir: 1 | -1) {
   scheduleUrlWrite();
 }
 
+let layersControl: LayersControl | null = null;
+const LAYER_HOTKEYS: Record<string, LayerId> = {
+  l: "labels", g: "grid", c: "constellations",
+  n: "nebulae", r: "orbits", s: "skybox",
+};
+
 window.addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLInputElement) return;
   bumpInput();
-  if (e.key === "l") {
-    labelsVisible = !labelsVisible;
-    doUpdateLabelVisibility();
-    scheduleUrlWrite();
-  } else if (e.key === "g") {
-    toggleGrid();
-    scheduleUrlWrite();
-  } else if (e.key === "c") {
-    toggleConstellations();
-    scheduleUrlWrite();
-  } else if (e.key === "n") {
-    toggleDust();
-    doUpdateLabelVisibility();
-    scheduleUrlWrite();
-  } else if (e.key === "r") {
-    toggleOrbits();
-    scheduleUrlWrite();
-  } else if (e.key === "s") {
-    toggleSkybox();
-    scheduleUrlWrite();
-  } else if (e.key === "f") {
+  const layerId = LAYER_HOTKEYS[e.key];
+  if (layerId) {
+    layersControl?.toggleLayer(layerId);
+    return;
+  }
+  if (e.key === "f") {
     const name = currentFocusName();
     if (name) {
       toggleFavorite(name);
@@ -601,7 +592,7 @@ onDetailStarClick((name) => {
 }
 doUpdateLabelVisibility();
 
-setupLayersControl([
+layersControl = setupLayersControl([
   { id: "labels", isOn: () => labelsVisible, toggle: () => { labelsVisible = !labelsVisible; doUpdateLabelVisibility(); } },
   { id: "grid", isOn: isGridVisible, toggle: toggleGrid },
   { id: "constellations", isOn: constellationsVisible, toggle: toggleConstellations },
