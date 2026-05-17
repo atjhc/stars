@@ -95,6 +95,26 @@
     opacity: 0; pointer-events: none;
     transform: translateX(12px) scale(0.85);
   }
+  @media (hover: hover) {
+    #layers-control .layer-toggle { position: relative; }
+    #layers-control .layer-toggle::after {
+      content: attr(aria-label);
+      position: absolute;
+      top: calc(100% + 8px); right: 0;
+      background: #000; border: 1px solid rgba(255,255,255,0.2);
+      color: #ccc; font: 11px/1 'Helvetica Neue', sans-serif;
+      padding: 5px 8px; border-radius: 4px; white-space: nowrap;
+      opacity: 0; pointer-events: none;
+      transform: translateY(-2px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 30;
+    }
+    #layers-control .layer-toggle:hover::after {
+      opacity: 1; transform: translateY(0);
+      transition-delay: 0.35s;
+    }
+    #layers-control.collapsed .layer-toggle::after { display: none; }
+  }
   #search {
     position: absolute; top: 64px; right: 64px;
     display: none; flex-direction: column;
