@@ -361,16 +361,23 @@ export function updateLabels(
 
     const radius = starRadiusScene(star.lum, star.ci);
     const metrics = computeStarScreenMetrics(radius, star.absmag ?? 10, Math.max(camDist, 1e-20));
+    // Foreground boost lifts halo intensity past 1, which visually
+    // extends the rendered glow past the geometric halfBillPx. Both
+    // the disc occluder (used to hide other labels) AND this star's
+    // own label margin have to track that visual extent — otherwise
+    // the star's own halo overlaps its own label at close range.
+    // sqrt() expansion matches what the shader does to the halo
+    // profile. intensity bakes in tierFade and foregroundBoost;
+    // rawBrightness is the un-boosted reference.
+    const boost = metrics.rawBrightness > 0
+      ? Math.sqrt(Math.max(metrics.intensity / metrics.rawBrightness, 1))
+      : 1;
+    const effectiveHalfBillPx = metrics.halfBillPx * boost;
 
     if (metrics.discPx > 2) {
       const s = projectToScreen(target.position);
       if (!s.behind) {
-        // sqrt(boost) expansion so foreground-boosted halos still hide
-        // labels behind them; intensity bakes in tierFade and the
-        // foreground boost, rawBrightness is the un-boosted reference.
-        const boost = metrics.intensity / metrics.rawBrightness;
-        const radius = metrics.halfBillPx * Math.sqrt(Math.max(boost, 1));
-        pushStarOccluder({ cx: s.x, cy: s.y, radius });
+        pushStarOccluder({ cx: s.x, cy: s.y, radius: effectiveHalfBillPx });
       }
     }
 
@@ -382,7 +389,7 @@ export function updateLabels(
     const owningGroup = sys ?? clusterOf.get(target);
     const isSystemMemberHighlighted = owningGroup !== undefined
       && (owningGroup === hoveredSystem || owningGroup === selectedSystem);
-    const margin = starLabelMargin(metrics.discPx, metrics.halfBillPx);
+    const margin = starLabelMargin(metrics.discPx, effectiveHalfBillPx);
     updateCanvasStarLabel(
       target, canvasId, camDist, margin,
       isHighlighted, isSystemMemberHighlighted, sys, star.tier === 0,
