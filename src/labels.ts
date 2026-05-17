@@ -23,6 +23,7 @@ import {
 import { isFavorite } from "./favorites.ts";
 import { isConstellationStar, constellationsVisible } from "./constellations.ts";
 import { inSolarSystemView } from "./planets.ts";
+import { inExoplanetSystemView } from "./exoplanets.ts";
 import { statsPhase } from "./statsPhase.ts";
 
 // Once the camera is closer than ~10 AU to a star, its label fades out
@@ -93,11 +94,14 @@ export function updateLabels(
   clearStarOccluders();
 
   const magLimit = magLimitUniform.value;
-  // Inside Sol's planetary system: hide wider-galaxy labels so the
-  // view stays focused locally. Constellation members remain a
-  // navigation aid when constellations are on.
+  // Inside Sol's planetary system OR a mounted exoplanet host's
+  // system: hide wider-galaxy labels so the view stays focused
+  // locally. Constellation members remain a navigation aid when
+  // constellations are on.
   const inSolarSystem = inSolarSystemView();
-  const showConstellationStars = inSolarSystem && constellationsVisible();
+  const inExoplanetSystem = inExoplanetSystemView();
+  const inFocusedSystem = inSolarSystem || inExoplanetSystem;
+  const showConstellationStars = inFocusedSystem && constellationsVisible();
   // Narrow fade band: tier-0 labels stay at full opacity until the star
   // is nearly at the render cutoff, then ease out over 0.5 mag. A wider
   // band muted nearby-but-intrinsically-dim notables (e.g. Proxima
@@ -123,6 +127,18 @@ export function updateLabels(
   // host star pin its label here would double up against the overlay's
   // pinned label since pinned labels skip collision.
   const hasOverlaySelection = getHandlerSelectedName(true) !== null;
+
+  // While zoomed into an exoplanet host that's part of a binary or
+  // multi-star system, its sibling members are physically close
+  // companions — let their labels through the background-suppression
+  // gate. Clusters opt out: hundreds of members would defeat the
+  // suppression.
+  const focusedHostSystem = inExoplanetSystem && selectedMesh
+    ? meshToSystem.get(selectedMesh)
+    : undefined;
+  const focusedHostCompanions = focusedHostSystem?.kind === "cluster"
+    ? undefined
+    : focusedHostSystem;
 
   const hlCtx: HighlightContext = {
     meshToSystem,
@@ -153,7 +169,7 @@ export function updateLabels(
       const clampedOpacity = Math.max(0.2, opacity);
       const favBonus = isFavorite(group.name) ? 5000 : 0;
       const canvasId = systemCanvasLabelId(group);
-      if (inSolarSystem && !isHighlighted) {
+      if (inFocusedSystem && !isHighlighted) {
         if (canvasId) hideCanvasLabel(canvasId);
         continue;
       }
@@ -255,7 +271,7 @@ export function updateLabels(
       const favBonus = isFavorite(group.name) ? 5000 : 0;
 
       if (canvasId) {
-        if (!visible || (inSolarSystem && !isSystemHighlighted)) {
+        if (!visible || (inFocusedSystem && !isSystemHighlighted)) {
           hideCanvasLabel(canvasId);
         } else {
           const opacity = isSystemHighlighted ? 1.0 : 1.0 - THREE.MathUtils.smoothstep(dist, LABEL_FADE_NEAR, LABEL_FADE_FAR);
@@ -320,14 +336,21 @@ export function updateLabels(
       if (owning !== hoveredSystem && owning !== selectedSystem) return;
     }
 
-    // Solar-system view: hoisted above the metrics/occluder pass so
-    // we don't pay screen projection for thousands of stars that the
-    // gate inside updateCanvasStarLabel would just hide anyway.
-    if (inSolarSystem && star.name !== SOL_NAME) {
+    // Focused-system view (Sol OR a mounted exoplanet host):
+    // hoisted above the metrics/occluder pass so we don't pay screen
+    // projection for thousands of stars that the gate inside
+    // updateCanvasStarLabel would just hide anyway. For Sol the host
+    // stays visible by name; for an exoplanet host it's the
+    // selectedMesh check below that lets the host through.
+    const isFocusedHost = (inSolarSystem && star.name === SOL_NAME)
+      || (inExoplanetSystem && target === selectedMesh);
+    if (inFocusedSystem && !isFocusedHost) {
       const sys = meshToSystem.get(target);
       const sysHighlighted = sys !== undefined
         && (sys === selectedSystem || sys === hoveredSystem);
+      const isHostCompanion = sys !== undefined && sys === focusedHostCompanions;
       if (target !== selectedMesh && target !== lastHoveredMesh && !sysHighlighted
+          && !isHostCompanion
           && (!showConstellationStars || !isConstellationStar(star.name))) {
         target.visible = false;
         const canvasId = getCanvasLabelIdForMesh(target);

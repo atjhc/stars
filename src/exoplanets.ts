@@ -28,7 +28,7 @@ import {
   setStarHasExoplanetsCheck,
 } from "./labelCanvas.ts";
 import { registerLabelType, type LabelTypeHandler } from "./labelRegistry.ts";
-import { createPlanetMesh, makeFallbackTexture, getOrbitsFade } from "./planets.ts";
+import { createPlanetMesh, makeFallbackTexture, getOrbitsFade, inSolarSystemView } from "./planets.ts";
 import { buildPrecisionOrbitLine, ORBIT_BASE_OPACITY } from "./orbitLine.ts";
 
 const EARTH_RADIUS_KM = 6378;
@@ -153,15 +153,45 @@ function teardown(): void {
   currentGroup = null;
   currentPlanets = [];
   currentEntry = null;
+  currentOutermostAu = 0;
   selectedExoplanet = null;
   hoveredExoplanet = null;
 }
 
-// Match docs/planets.md: Sol fades planet labels out over the
-// 900–1000 AU band from the camera. Reusing the same band keeps the
-// "you're in a planetary system" zoom range consistent across hosts.
-const LABEL_FADE_NEAR_AU = 900;
-const LABEL_FADE_FAR_AU = 1000;
+// Sol's reference scaling: outermost rendered orbit (Eris) is ~67.7 AU,
+// planet labels fade across 900–1000 AU from the camera, and
+// ORBIT_FADE_END at 3000 AU bounds the "you're in the planetary system"
+// zoom range that suppresses wider-galaxy labels. Match those ratios
+// per host so a TRAPPIST-1 view collapses its labels well before a
+// Sol-scale system would. Minimum floors keep tiny systems from
+// whipping background labels in and out with small zoom changes.
+const LABEL_FADE_NEAR_MULT = 13;
+const LABEL_FADE_FAR_MULT = 15;
+const SYSTEM_VIEW_MULT = 44;
+const MIN_SYSTEM_VIEW_AU = 100;
+const MIN_LABEL_FADE_FAR_AU = 35;
+
+let currentOutermostAu = 0;
+
+function systemViewBoundaryAu(outermostAu: number): number {
+  return Math.max(outermostAu * SYSTEM_VIEW_MULT, MIN_SYSTEM_VIEW_AU);
+}
+
+// Other label modules consult this (alongside inSolarSystemView) to
+// suppress wider-galaxy labels while the user is exploring the
+// currently mounted exoplanet system.
+export function inExoplanetSystemView(): boolean {
+  if (!currentGroup || currentOutermostAu <= 0) return false;
+  const camDistAu = distanceFromCamera(currentGroup.position) / SCENE_PER_AU;
+  return camDistAu < systemViewBoundaryAu(currentOutermostAu);
+}
+
+// Convenience for label modules that just need "is the camera inside
+// any focused planetary system?" without distinguishing Sol from a
+// mounted exoplanet host.
+export function inAnyFocusedSystemView(): boolean {
+  return inSolarSystemView() || inExoplanetSystemView();
+}
 
 const tmpScreen = { x: 0, y: 0, behind: false };
 
@@ -178,8 +208,10 @@ export function updateExoplanets(): void {
   // Float32-pipeline noise here is amplified to many pixels of wobble
   // for the orbit vertex closest to the camera.
   hostFromTargetUniform.value.copy(currentGroup.position).sub(target);
-  const camDistAu = camera.position.distanceTo(currentGroup.position) / SCENE_PER_AU;
-  const fade = 1 - THREE.MathUtils.smoothstep(camDistAu, LABEL_FADE_NEAR_AU, LABEL_FADE_FAR_AU);
+  const camDistAu = distanceFromCamera(currentGroup.position) / SCENE_PER_AU;
+  const fadeFar = Math.max(currentOutermostAu * LABEL_FADE_FAR_MULT, MIN_LABEL_FADE_FAR_AU);
+  const fadeNear = fadeFar * (LABEL_FADE_NEAR_MULT / LABEL_FADE_FAR_MULT);
+  const fade = 1 - THREE.MathUtils.smoothstep(camDistAu, fadeNear, fadeFar);
   // Share the same fade as Sol's planet orbits so the layer toggle
   // animates in lockstep across both. orbitsFade is ticked in
   // planetHandler.update(), which runs every frame.
@@ -228,6 +260,7 @@ async function mountFor(mesh: THREE.Object3D): Promise<void> {
   if (!entry) return;
   currentGroup = buildSystem(entry, mesh.position);
   currentEntry = entry;
+  currentOutermostAu = Math.max(0, ...entry.planets.map((p) => p.a_au ?? 0));
   scene.add(currentGroup);
   // Loosen the star-focus minimum-orbit floor so the user can scroll-zoom
   // (or click a planet) and get close enough to see the bodies, which are

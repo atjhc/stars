@@ -25,7 +25,7 @@ import {
 } from "./labelCanvas.ts";
 import { computeStarMinOrbit } from "./stars.ts";
 import { starLabelMargin } from "./labels.ts";
-import { inSolarSystemView } from "./planets.ts";
+import { inAnyFocusedSystemView } from "./exoplanets.ts";
 
 // Canvas label styling — a saturated cyan-teal that reads as cool
 // thermal glow but stays clearly distinct from the pale powder-blue
@@ -364,7 +364,7 @@ const nsHandler: LabelTypeHandler = {
     const halfHeight = window.innerHeight / 2;
     const BLOOM_SPREAD_PX = 16;
 
-    const hideForSolarView = inSolarSystemView();
+    const hideForSolarView = inAnyFocusedSystemView();
     for (const ns of neutronStars) {
       const isActive = ns === selectedNS || ns === hoveredNS;
       const camDist = ns === selectedNS ? orbitRadius : distanceFromCamera(ns.anchor.position);

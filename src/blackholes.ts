@@ -18,7 +18,7 @@ import {
 import { computeStarMinOrbit } from "./stars.ts";
 import { rebaseAroundPosition } from "./starfield.ts";
 import { getSearchIndex } from "./catalog.ts";
-import { inSolarSystemView } from "./planets.ts";
+import { inAnyFocusedSystemView } from "./exoplanets.ts";
 
 function resolveArrivalLookAt(
   ref: string | [number, number, number] | undefined,
@@ -161,7 +161,7 @@ const bhHandler: LabelTypeHandler = {
         if (d > maxSolDist) maxSolDist = d;
       }
     }
-    const hideForSolarView = inSolarSystemView();
+    const hideForSolarView = inAnyFocusedSystemView();
     for (const bh of blackHoleLabels) {
       if (!bh.anchor.visible) {
         updateCanvasLabel(canvasIdFor(bh.name), { hidden: true });

@@ -9,7 +9,7 @@ import { isFavorite } from "./favorites.ts";
 import {
   registerCanvasLabel, updateCanvasLabel, hideCanvasLabel,
 } from "./labelCanvas.ts";
-import { inSolarSystemView } from "./planets.ts";
+import { inAnyFocusedSystemView } from "./exoplanets.ts";
 
 const NEBULA_CANVAS_FONT = `13px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 const NEBULA_CANVAS_COLOR = "rgba(255,180,120,0.85)";
@@ -114,7 +114,7 @@ const nebulaHandler: LabelTypeHandler = {
         if (d > maxSolDist) maxSolDist = d;
       }
     }
-    const hideForSolarView = inSolarSystemView();
+    const hideForSolarView = inAnyFocusedSystemView();
     for (const nl of nebulaLabels) {
       const isActive = nl === selectedNebula || nl === hoveredNebula;
       if (!nl.anchor.visible) {

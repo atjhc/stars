@@ -199,13 +199,21 @@ click an entry in the detail panel's "Confirmed planets" list —
 ### Labels
 
 Each mounted planet registers a canvas label (`kind: "exoplanet"`)
-anchored at the planet's world position. Opacity fades over the same
-900–1000 AU camera-to-host band that gates Sol's planet labels, so
-labels appear naturally as the user scroll-zooms into the system and
-hide once they've receded into interstellar view. An `exoplanet`
-label-type handler routes canvas-label clicks to
+anchored at the planet's world position. Opacity fades over a
+camera-to-host band scaled per-system from the outermost planet's
+semi-major axis — `13×–15× outermost_au`, matching Sol's 900–1000 AU
+ratio on its ~67 AU outermost orbit (with a 35 AU floor for tiny
+systems). Labels appear naturally as the user scroll-zooms into the
+system and hide once they've receded into interstellar view. An
+`exoplanet` label-type handler routes canvas-label clicks to
 `focusExoplanetByName` — same animation as clicking the detail-panel
 row.
+
+While the camera is inside a host's "system view" boundary
+(`44× outermost_au`, floored at 100 AU, mirroring Sol's
+`ORBIT_FADE_END`), `inExoplanetSystemView()` returns true and the
+labels, nebulae, black-hole, and neutron-star modules suppress their
+background labels — same gating Sol uses via `inSolarSystemView()`.
 
 Hover-glow is per the standard handler pattern (cool blue
 `rgba(170,200,235,1.0)` halo, blur 12) and yields collision pinning
