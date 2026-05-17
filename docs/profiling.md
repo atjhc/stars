@@ -193,6 +193,21 @@ always.
 
 ### Landed
 
+**Skip the lens flare composer pass when no flares are active**
+(`src/lensflare.ts`). `lensFlarePass` was wired in `main.ts` as an
+always-enabled fullscreen `ShaderPass` in the composer chain — running
+every frame regardless of whether anything was bright enough to flare.
+GPU bench (15 s, 1800 frames) showed `composer.ShaderPass` at 2
+calls/frame totaling ~4.2 s of GPU shading even when all 8 flare slots
+were zero. Move the candidate scan out of the `if (pass.enabled)` self-
+gate, make `updateLensFlares` the single arbiter, and set
+`pass.enabled = n > 0`. EffectComposer skips disabled passes, so
+interstellar / deep-zoom views (almost all of typical usage) now pay
+zero GPU cost for this pass. Bench p95 5.1 → 4.8 ms (-6%); p99
+5.4 → 5.1 ms (-6%); GPU ShaderPass calls/frame 2 → 1. CPU `consider`
+also reordered to do the cheap `apparentMag` cutoff before the
+projection matrix — ~99% of the ~270 notables exit on the cheap path.
+
 **Mobile fps cap at 30** (`src/renderLoop.ts`). Capping below the
 device's max refresh rate keeps thermals down: each frame finishes
 well inside its 33 ms budget, the GPU sits idle for the rest of the
