@@ -57,42 +57,25 @@ export function hideHover() {
   setLabelsDirty(true);
 }
 
-export function hoverTarget(target: THREE.Object3D, meshToSystem: Map<THREE.Object3D, SystemGroup>, clusterOf?: Map<THREE.Object3D, SystemGroup>) {
-  const cluster = clusterOf?.get(target);
-
-  // Clusters keep their aggregate hover — hovering any Pleiades member
-  // lights up the cluster label. That's the "cluster label" half of what
-  // the system designation drives.
-  if (cluster) {
-    showHover(target);
-    if (getHoveredSystem() !== cluster && getSelectedSystem() !== cluster) {
-      const hovered = getHoveredSystem();
-      if (hovered && hovered !== getSelectedSystem()) hideSystemMembers(hovered);
-      setHoveredSystem(cluster);
-      showSystemMembers(cluster);
-    }
-    return;
-  }
-
-  // Binary/trinary members and solo stars: individual hover only. The
-  // system grouping isn't a hover target — it's metadata for search and
-  // on-screen collapse — so hovering Toliman must not drag Proxima into
-  // a highlighted state.
+function clearTransientHoveredSystem() {
   const hovered = getHoveredSystem();
   if (hovered && hovered !== getSelectedSystem()) {
     hideSystemMembers(hovered);
     setHoveredSystem(null);
   }
+}
+
+// Individual hover only — system + cluster labels are their own canvas
+// hover targets, so hovering a member must not drag the parent group
+// into a highlighted state.
+export function hoverTarget(target: THREE.Object3D) {
+  clearTransientHoveredSystem();
   showHover(target);
 }
 
 export function unhoverAll() {
   hideHover();
-  const hovered = getHoveredSystem();
-  if (hovered && hovered !== getSelectedSystem()) {
-    hideSystemMembers(hovered);
-    setHoveredSystem(null);
-  }
+  clearTransientHoveredSystem();
 }
 
 // Minimum orbit radius for a system — keeps the effective members

@@ -321,7 +321,7 @@ renderer.domElement.addEventListener("mousemove", (e) => {
   if (starMesh) {
     const cluster = clusterOf.get(starMesh);
     if (!cluster || isTargetClusterLabelInteractive(cluster)) {
-      hoverTarget(starMesh, meshToSystem, clusterOf);
+      hoverTarget(starMesh);
       return;
     }
   }
@@ -364,7 +364,7 @@ function dispatchCanvasLabelHover(x: number, y: number): boolean {
   if (label.kind === "star") {
     const mesh = label.payload as THREE.Object3D | undefined;
     if (!mesh) return false;
-    hoverTarget(mesh, meshToSystem, clusterOf);
+    hoverTarget(mesh);
     return true;
   }
   if (label.kind === "system") {
