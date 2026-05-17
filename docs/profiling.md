@@ -193,6 +193,19 @@ always.
 
 ### Landed
 
+**Drop the always-awake keep-frame for selected planets**
+(`src/planets.ts`). Selecting any planet/moon/dwarf used to register
+a permanent `() => selectedPlanet !== null` keep-frame predicate so
+rotation animated visibly. Rotation math is already time-based
+(phase is correct on any wake), so the loop was burning 60 fps of
+GPU just to scrub a 0.004°/sec Earth turn that's well below pixel-
+resolvable motion. Drop the predicate: when nothing else needs to
+animate, the loop sleeps after the 300 ms input grace; any
+interaction (camera, scroll, hover) wakes it and the planet snaps
+to its true current phase. Verified by `requestAnimationFrame`
+schedule count: 0 calls in 3s idle with Earth focused; 24 calls
+during a 500 ms wheel event then idle again.
+
 **Sleep the render loop when the debug panel is collapsed**
 (`src/debug.ts`, `src/main.ts`). `?debug=1` used to force `setAlwaysOn`
 so the FPS/MS/MB graphs and live camera readout kept ticking. The
