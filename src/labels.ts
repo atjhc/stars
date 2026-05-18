@@ -14,6 +14,8 @@ import { computeStarScreenMetrics } from "./stars.ts";
 import { starRadiusScene, starGlowCanvas } from "./color.ts";
 import { LABEL_DISC_BUFFER_PX } from "./constants.ts";
 import { shouldHighlightLabel, type HighlightContext } from "./labelVisibility.ts";
+import { labelPriorityOpacity } from "./labelPriority.ts";
+import { cameraDistanceOpacity, OBJECT_FADE_BANDS } from "./objectLabelFade.ts";
 import { pushStarOccluder, clearStarOccluders, getHandlerSelectedName } from "./labelRegistry.ts";
 import { updateCanvasLabel, hideCanvasLabel, getCanvasLabelIdForMesh, markCanvasCollisionDirty, setCanvasLabelsVisible } from "./labelCanvas.ts";
 import {
@@ -102,12 +104,6 @@ export function updateLabels(
   const inExoplanetSystem = inExoplanetSystemView();
   const inFocusedSystem = inSolarSystem || inExoplanetSystem;
   const showConstellationStars = inFocusedSystem && constellationsVisible();
-  // Narrow fade band: tier-0 labels stay at full opacity until the star
-  // is nearly at the render cutoff, then ease out over 0.5 mag. A wider
-  // band muted nearby-but-intrinsically-dim notables (e.g. Proxima
-  // viewed from Alpha Centauri A+B), which the user expects to see
-  // clearly whenever they'd be rendered at all.
-  const tier0FadeStart = magLimit - 0.5;
 
   if (cachedMaxNotableSolDist === 0 && notableAnchors.length > 0) {
     for (const anchor of notableAnchors) {
@@ -163,16 +159,16 @@ export function updateLabels(
     if (group.kind === "cluster") {
       const isHighlighted = hoveredSystem === group || selectedSystem === group;
       const solDist = group.anchor.position.length();
-      const baseOpacity = solDistanceFade(solDist, maxClusterSolDist);
-      const opacity = isHighlighted ? 1.0 : baseOpacity;
       const dist = distanceFromCamera(group.anchor.position);
-      const clampedOpacity = Math.max(0.2, opacity);
+      const baseOpacity = solDistanceFade(solDist, maxClusterSolDist)
+        * cameraDistanceOpacity(dist, OBJECT_FADE_BANDS.cluster);
       const favBonus = isFavorite(group.name) ? 5000 : 0;
       const canvasId = systemCanvasLabelId(group);
-      if (inFocusedSystem && !isHighlighted) {
+      if (!isHighlighted && (inFocusedSystem || baseOpacity <= 0)) {
         if (canvasId) hideCanvasLabel(canvasId);
         continue;
       }
+      const clampedOpacity = isHighlighted ? 1.0 : Math.max(0.2, baseOpacity);
       if (canvasId) {
         updateCanvasLabel(canvasId, {
           opacityTarget: clampedOpacity,
@@ -466,9 +462,13 @@ export function updateLabels(
     const constBonus = isConstellationStar(star.name) ? 2500 : 0;
 
     if (isTier0) {
-      const appMag = apparentMag(star.absmag ?? 10, Math.max(camDist, 1e-20));
-      const t = THREE.MathUtils.clamp((appMag - tier0FadeStart) / 0.5, 0, 1);
-      if (t >= 1) {
+      const absmag = star.absmag ?? 10;
+      const appMag = apparentMag(absmag, Math.max(camDist, 1e-20));
+      // Sol is the user's home — label from anywhere the catalog renders.
+      const bandOpacity = star.name === SOL_NAME
+        ? 1
+        : labelPriorityOpacity(absmag, appMag, magLimit);
+      if (bandOpacity <= 0) {
         target.visible = false;
         hideCanvasLabel(canvasId);
         return;
@@ -476,7 +476,7 @@ export function updateLabels(
       target.visible = true;
       const solDist = target.position.length();
       const solFade = solDistanceFade(solDist, cachedMaxNotableSolDist);
-      const finalOpacity = Math.max(0.15, (1 - t) * solFade) * nearFade;
+      const finalOpacity = Math.max(0.15, bandOpacity * solFade) * nearFade;
       const magRank = Math.max(0, (10 - appMag) * 10);
       const solBonus = star.name === SOL_NAME ? 3000 : 0;
       updateCanvasLabel(canvasId, {

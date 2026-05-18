@@ -26,6 +26,7 @@ import {
 import { computeStarMinOrbit } from "./stars.ts";
 import { starLabelMargin } from "./labels.ts";
 import { inAnyFocusedSystemView } from "./exoplanets.ts";
+import { cameraDistanceOpacity, OBJECT_FADE_BANDS } from "./objectLabelFade.ts";
 
 // Canvas label styling — a saturated cyan-teal that reads as cool
 // thermal glow but stays clearly distinct from the pale powder-blue
@@ -378,9 +379,14 @@ const nsHandler: LabelTypeHandler = {
         Math.log(LABEL_FADE_NEAR_FEATURE_RADII * ns.entry.radius_km),
         Math.log(LABEL_FADE_FAR_FEATURE_RADII * ns.entry.radius_km),
       );
-      const baseOpacity = isActive ? 1.0 : solDistanceFade(solDist, maxSolDist);
+      const camDistFade = isActive ? 1
+        : cameraDistanceOpacity(camDist, OBJECT_FADE_BANDS.neutronstar);
+      const baseOpacity = isActive ? 1.0 : solDistanceFade(solDist, maxSolDist) * camDistFade;
       const opacity = baseOpacity * closeFade;
-      if (hideForSolarView && !isActive) {
+      // Branch-not-continue: marker uniforms below (uNSLocalTarget,
+      // uIntensity, marginTop) must still update each frame even when
+      // the canvas label itself is hidden, so the disc keeps tracking.
+      if ((hideForSolarView || camDistFade <= 0) && !isActive) {
         hideCanvasLabel(canvasIdFor(ns.name));
       } else {
         updateCanvasLabel(canvasIdFor(ns.name), {

@@ -10,6 +10,7 @@ import {
   registerCanvasLabel, updateCanvasLabel, hideCanvasLabel,
 } from "./labelCanvas.ts";
 import { inAnyFocusedSystemView } from "./exoplanets.ts";
+import { cameraDistanceOpacity, OBJECT_FADE_BANDS } from "./objectLabelFade.ts";
 
 const NEBULA_CANVAS_FONT = `13px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 const NEBULA_CANVAS_COLOR = "rgba(255,180,120,0.85)";
@@ -126,9 +127,16 @@ const nebulaHandler: LabelTypeHandler = {
         continue;
       }
       const camDist = distanceFromCamera(nl.anchor.position);
+      const camDistFade = isActive ? 1
+        : cameraDistanceOpacity(camDist, OBJECT_FADE_BANDS.nebula);
+      if (camDistFade <= 0) {
+        hideCanvasLabel(canvasIdFor(nl.name));
+        continue;
+      }
       const subtitles = isActive ? [formatAstroDistance(camDist)] : [];
+      const solDist = nl.anchor.position.length();
       const opacity = isActive ? 1.0
-        : solDistanceFade(nl.anchor.position.length(), maxSolDist);
+        : solDistanceFade(solDist, maxSolDist) * camDistFade;
       updateCanvasLabel(canvasIdFor(nl.name), {
         hidden: false,
         opacityTarget: opacity,

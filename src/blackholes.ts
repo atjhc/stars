@@ -19,6 +19,7 @@ import { computeStarMinOrbit } from "./stars.ts";
 import { rebaseAroundPosition } from "./starfield.ts";
 import { getSearchIndex } from "./catalog.ts";
 import { inAnyFocusedSystemView } from "./exoplanets.ts";
+import { cameraDistanceOpacity, OBJECT_FADE_BANDS } from "./objectLabelFade.ts";
 
 function resolveArrivalLookAt(
   ref: string | [number, number, number] | undefined,
@@ -173,6 +174,12 @@ const bhHandler: LabelTypeHandler = {
         continue;
       }
       const trueDist = bh === selectedBH ? orbitRadius : distanceFromCamera(bh.anchor.position);
+      const camDistFade = isActive ? 1
+        : cameraDistanceOpacity(trueDist, OBJECT_FADE_BANDS.blackhole);
+      if (camDistFade <= 0) {
+        hideCanvasLabel(canvasIdFor(bh.name));
+        continue;
+      }
       const shadowKm = BH_SHADOW_TO_RS * RS_KM_PER_MSUN * bh.entry.mass_msun;
       const camDistKm = trueDist * SCENE_UNIT_TO_KM;
       // Log-space fade: zooming in feels exponential, so a linear input
@@ -184,7 +191,8 @@ const bhHandler: LabelTypeHandler = {
         Math.log(LABEL_FADE_NEAR_SHADOW_RADII * shadowKm),
         Math.log(LABEL_FADE_FAR_SHADOW_RADII * shadowKm),
       );
-      const baseOpacity = isActive ? 1.0 : solDistanceFade(bh.anchor.position.length(), maxSolDist);
+      const baseOpacity = isActive ? 1.0
+        : solDistanceFade(bh.anchor.position.length(), maxSolDist) * camDistFade;
       updateCanvasLabel(canvasIdFor(bh.name), {
         hidden: false,
         opacityTarget: baseOpacity * closeFade,
