@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { SCALE } from "./constants.ts";
+import { SCALE, LY_PER_PARSEC } from "./constants.ts";
 
 // Camera-distance fade for non-star labels (clusters, nebulae, black
 // holes, neutron stars). Stars use apparent-magnitude fade because
@@ -29,4 +29,17 @@ export const OBJECT_FADE_BANDS = {
 
 export function cameraDistanceOpacity(camDistScene: number, b: FadeBand): number {
   return 1 - THREE.MathUtils.smoothstep(camDistScene, b.near, b.far);
+}
+
+// Once the camera is this far from sol, the user is operating at
+// galactic-overview scale: stars are point dust and only the rarer,
+// larger-scale features (dust clouds, black holes, neutron stars)
+// carry useful information. Each of those label types skips its
+// camera-distance fade past this threshold so they stay visible.
+const GALACTIC_OVERVIEW_LY = 2500;
+const GALACTIC_OVERVIEW_SCENE =
+  (GALACTIC_OVERVIEW_LY / LY_PER_PARSEC) * SCALE;
+
+export function isGalacticOverview(cameraOriginDistScene: number): boolean {
+  return cameraOriginDistScene >= GALACTIC_OVERVIEW_SCENE;
 }

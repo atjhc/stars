@@ -19,7 +19,7 @@ import { computeStarMinOrbit } from "./stars.ts";
 import { rebaseAroundPosition } from "./starfield.ts";
 import { getSearchIndex } from "./catalog.ts";
 import { inAnyFocusedSystemView } from "./exoplanets.ts";
-import { cameraDistanceOpacity, OBJECT_FADE_BANDS } from "./objectLabelFade.ts";
+import { cameraDistanceOpacity, OBJECT_FADE_BANDS, isGalacticOverview } from "./objectLabelFade.ts";
 
 function resolveArrivalLookAt(
   ref: string | [number, number, number] | undefined,
@@ -163,6 +163,7 @@ const bhHandler: LabelTypeHandler = {
       }
     }
     const hideForSolarView = inAnyFocusedSystemView();
+    const overviewMode = isGalacticOverview(camera.position.length());
     for (const bh of blackHoleLabels) {
       if (!bh.anchor.visible) {
         updateCanvasLabel(canvasIdFor(bh.name), { hidden: true });
@@ -174,7 +175,7 @@ const bhHandler: LabelTypeHandler = {
         continue;
       }
       const trueDist = bh === selectedBH ? orbitRadius : distanceFromCamera(bh.anchor.position);
-      const camDistFade = isActive ? 1
+      const camDistFade = isActive || overviewMode ? 1
         : cameraDistanceOpacity(trueDist, OBJECT_FADE_BANDS.blackhole);
       if (camDistFade <= 0) {
         hideCanvasLabel(canvasIdFor(bh.name));

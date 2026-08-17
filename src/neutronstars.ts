@@ -26,7 +26,7 @@ import {
 import { computeStarMinOrbit } from "./stars.ts";
 import { starLabelMargin } from "./labels.ts";
 import { inAnyFocusedSystemView } from "./exoplanets.ts";
-import { cameraDistanceOpacity, OBJECT_FADE_BANDS } from "./objectLabelFade.ts";
+import { cameraDistanceOpacity, OBJECT_FADE_BANDS, isGalacticOverview } from "./objectLabelFade.ts";
 
 // Canvas label styling — a saturated cyan-teal that reads as cool
 // thermal glow but stays clearly distinct from the pale powder-blue
@@ -366,6 +366,7 @@ const nsHandler: LabelTypeHandler = {
     const BLOOM_SPREAD_PX = 16;
 
     const hideForSolarView = inAnyFocusedSystemView();
+    const overviewMode = isGalacticOverview(camera.position.length());
     for (const ns of neutronStars) {
       const isActive = ns === selectedNS || ns === hoveredNS;
       const camDist = ns === selectedNS ? orbitRadius : distanceFromCamera(ns.anchor.position);
@@ -379,7 +380,7 @@ const nsHandler: LabelTypeHandler = {
         Math.log(LABEL_FADE_NEAR_FEATURE_RADII * ns.entry.radius_km),
         Math.log(LABEL_FADE_FAR_FEATURE_RADII * ns.entry.radius_km),
       );
-      const camDistFade = isActive ? 1
+      const camDistFade = isActive || overviewMode ? 1
         : cameraDistanceOpacity(camDist, OBJECT_FADE_BANDS.neutronstar);
       const baseOpacity = isActive ? 1.0 : solDistanceFade(solDist, maxSolDist) * camDistFade;
       const opacity = baseOpacity * closeFade;

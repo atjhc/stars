@@ -15,7 +15,7 @@ import { starRadiusScene, starGlowCanvas } from "./color.ts";
 import { LABEL_DISC_BUFFER_PX } from "./constants.ts";
 import { shouldHighlightLabel, type HighlightContext } from "./labelVisibility.ts";
 import { labelPriorityOpacity } from "./labelPriority.ts";
-import { cameraDistanceOpacity, OBJECT_FADE_BANDS } from "./objectLabelFade.ts";
+import { cameraDistanceOpacity, OBJECT_FADE_BANDS, isGalacticOverview } from "./objectLabelFade.ts";
 import { pushStarOccluder, clearStarOccluders, getHandlerSelectedName } from "./labelRegistry.ts";
 import { updateCanvasLabel, hideCanvasLabel, getCanvasLabelIdForMesh, markCanvasCollisionDirty, setCanvasLabelsVisible } from "./labelCanvas.ts";
 import {
@@ -154,14 +154,16 @@ export function updateLabels(
   }
   const maxClusterSolDist = cachedMaxClusterSolDist;
 
+  const overviewMode = isGalacticOverview(camera.position.length());
   statsPhase("ul.systems", () => {
   for (const group of systemGroups) {
     if (group.kind === "cluster") {
       const isHighlighted = hoveredSystem === group || selectedSystem === group;
       const solDist = group.anchor.position.length();
       const dist = distanceFromCamera(group.anchor.position);
-      const baseOpacity = solDistanceFade(solDist, maxClusterSolDist)
-        * cameraDistanceOpacity(dist, OBJECT_FADE_BANDS.cluster);
+      const camDistFade = overviewMode ? 1
+        : cameraDistanceOpacity(dist, OBJECT_FADE_BANDS.cluster);
+      const baseOpacity = solDistanceFade(solDist, maxClusterSolDist) * camDistFade;
       const favBonus = isFavorite(group.name) ? 5000 : 0;
       const canvasId = systemCanvasLabelId(group);
       if (!isHighlighted && (inFocusedSystem || baseOpacity <= 0)) {
