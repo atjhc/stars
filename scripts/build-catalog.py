@@ -856,11 +856,35 @@ def main(aug_path: str, out_dir: str, csv_paths: list[str]):
         for nname, ndef in nebulae_raw.items():
             gal = np.array(ndef["pos_pc"])
             scene_pos = (M @ gal) * SCALE
-            nebulae_out[nname] = {
+            entry = {
                 **ndef,
                 "scene_pos": [round(float(scene_pos[0]), 2), round(float(scene_pos[1]), 2), round(float(scene_pos[2]), 2)],
                 "dist_pc": round(float(np.linalg.norm(gal)), 1),
             }
+            ell = ndef.get("ellipsoid")
+            if ell:
+                gal_center = np.array(ell["center_pc"])
+                scene_center = (M @ gal_center) * SCALE
+                # Rotation columns transform like vectors; M is orthonormal
+                # so the result stays orthonormal.
+                gal_rot = np.array(ell["rotation"])  # rotation[col][row]
+                scene_rot = np.zeros((3, 3))
+                for col in range(3):
+                    scene_rot[col] = M @ gal_rot[col]
+                axes = ell["axes_pc"]
+                entry["scene_ellipsoid"] = {
+                    "center": [round(float(scene_center[i]), 3) for i in range(3)],
+                    "axes": [round(float(a) * SCALE, 3) for a in axes],
+                    "rotation": [
+                        [round(float(scene_rot[col][row]), 6) for row in range(3)]
+                        for col in range(3)
+                    ],
+                }
+                # Drop the galactic-frame ellipsoid from the runtime
+                # bundle — the scene-space version is the only one the
+                # client uses.
+                entry.pop("ellipsoid", None)
+            nebulae_out[nname] = entry
         with open(os.path.join(out_dir, "nebulae.json"), "w") as f:
             json.dump(nebulae_out, f)
 

@@ -8,7 +8,36 @@
       18
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Vela_Molecular_Ridge",
-    "notes": "Extensive molecular cloud complex in Vela at ~872 pc. One of the largest nearby star-forming regions."
+    "notes": "Extensive molecular cloud complex in Vela at ~872 pc. One of the largest nearby star-forming regions.",
+    "ellipsoid": {
+      "center_pc": [
+        -147.85,
+        -935.57,
+        19.56
+      ],
+      "axes_pc": [
+        80.2,
+        42.34,
+        37.18
+      ],
+      "rotation": [
+        [
+          -0.658545,
+          0.412818,
+          -0.629205
+        ],
+        [
+          0.733373,
+          0.164548,
+          -0.659612
+        ],
+        [
+          -0.168765,
+          -0.895826,
+          -0.411113
+        ]
+      ]
+    }
   },
   "Taurus-Perseus Cloud": {
     "aliases": [],
@@ -19,7 +48,36 @@
       30
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Taurus_molecular_cloud",
-    "notes": "Extended dust cloud at ~356 pc between Taurus and Perseus. Part of the Gould Belt structure."
+    "notes": "Extended dust cloud at ~356 pc between Taurus and Perseus. Part of the Gould Belt structure.",
+    "ellipsoid": {
+      "center_pc": [
+        -13.38,
+        475.36,
+        18.76
+      ],
+      "axes_pc": [
+        72.25,
+        47.61,
+        40.02
+      ],
+      "rotation": [
+        [
+          -0.453703,
+          0.880894,
+          0.134829
+        ],
+        [
+          -0.427226,
+          -0.347783,
+          0.834581
+        ],
+        [
+          0.782069,
+          0.321049,
+          0.534131
+        ]
+      ]
+    }
   },
   "Vela Cloud": {
     "aliases": [],
@@ -30,7 +88,36 @@
       18
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Vela_Molecular_Ridge",
-    "notes": "Front face of the Vela Molecular Ridge at ~750 pc, associated with the Vela OB2 association."
+    "notes": "Front face of the Vela Molecular Ridge at ~750 pc, associated with the Vela OB2 association.",
+    "ellipsoid": {
+      "center_pc": [
+        -33.2,
+        -837.57,
+        -1.93
+      ],
+      "axes_pc": [
+        67.16,
+        65.22,
+        53.7
+      ],
+      "rotation": [
+        [
+          0.960791,
+          -0.274835,
+          -0.036687
+        ],
+        [
+          -0.268164,
+          -0.954695,
+          0.129016
+        ],
+        [
+          -0.070483,
+          -0.11412,
+          -0.990964
+        ]
+      ]
+    }
   },
   "Cassiopeia Cloud": {
     "aliases": [],
@@ -40,7 +127,36 @@
       792,
       0
     ],
-    "notes": "Molecular cloud complex in Cassiopeia at ~727 pc, associated with Cas OB2/OB5 on the near side of the Perseus Arm."
+    "notes": "Molecular cloud complex in Cassiopeia at ~727 pc, associated with Cas OB2/OB5 on the near side of the Perseus Arm.",
+    "ellipsoid": {
+      "center_pc": [
+        -474.36,
+        799.76,
+        39.9
+      ],
+      "axes_pc": [
+        94.6,
+        63.57,
+        39.82
+      ],
+      "rotation": [
+        [
+          0.057899,
+          0.987357,
+          -0.147558
+        ],
+        [
+          0.589561,
+          -0.153096,
+          -0.793083
+        ],
+        [
+          -0.805646,
+          -0.041075,
+          -0.590971
+        ]
+      ]
+    }
   },
   "Cepheus-Cassiopeia Cloud": {
     "aliases": [],
@@ -50,7 +166,36 @@
       360,
       -48
     ],
-    "notes": "Nearby molecular cloud at ~337 pc at the boundary of the Local Bubble, part of the Cepheus-Cassiopeia complex."
+    "notes": "Nearby molecular cloud at ~337 pc at the boundary of the Local Bubble, part of the Cepheus-Cassiopeia complex.",
+    "ellipsoid": {
+      "center_pc": [
+        -181.15,
+        392.51,
+        5.73
+      ],
+      "axes_pc": [
+        77.96,
+        49.79,
+        45.45
+      ],
+      "rotation": [
+        [
+          -0.936032,
+          0.178276,
+          0.303417
+        ],
+        [
+          -0.166126,
+          -0.983919,
+          0.065621
+        ],
+        [
+          0.310237,
+          0.011018,
+          0.950595
+        ]
+      ]
+    }
   },
   "Camelopardalis Cloud": {
     "aliases": [],
@@ -60,7 +205,36 @@
       762,
       -36
     ],
-    "notes": "Molecular cloud associated with the Cam OB1 association at ~918 pc at the outer edge of the Local Arm."
+    "notes": "Molecular cloud associated with the Cam OB1 association at ~918 pc at the outer edge of the Local Arm.",
+    "ellipsoid": {
+      "center_pc": [
+        -611.74,
+        725.7,
+        -5.3
+      ],
+      "axes_pc": [
+        97.97,
+        66.64,
+        55.95
+      ],
+      "rotation": [
+        [
+          0.093129,
+          -0.757594,
+          0.646048
+        ],
+        [
+          -0.435851,
+          0.552374,
+          0.710575
+        ],
+        [
+          -0.895188,
+          -0.347756,
+          -0.278756
+        ]
+      ]
+    }
   },
   "California Molecular Cloud": {
     "aliases": [],
@@ -71,7 +245,36 @@
       -102
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/California_Molecular_Cloud",
-    "notes": "Massive giant molecular cloud at ~446 pc rivaling Orion A in size. Discovered relatively recently despite its proximity."
+    "notes": "Massive giant molecular cloud at ~446 pc rivaling Orion A in size. Discovered relatively recently despite its proximity.",
+    "ellipsoid": {
+      "center_pc": [
+        -315.22,
+        91.16,
+        -85.65
+      ],
+      "axes_pc": [
+        97.85,
+        79.94,
+        49.93
+      ],
+      "rotation": [
+        [
+          -0.606877,
+          0.372598,
+          0.702048
+        ],
+        [
+          0.754637,
+          0.547352,
+          0.361841
+        ],
+        [
+          -0.249446,
+          0.749384,
+          -0.613351
+        ]
+      ]
+    }
   },
   "Cepheus Flare": {
     "aliases": [],
@@ -82,7 +285,36 @@
       54
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Cepheus_Flare",
-    "notes": "Complex of molecular clouds at ~450 pc in Cepheus, site of low-mass star formation."
+    "notes": "Complex of molecular clouds at ~450 pc in Cepheus, site of low-mass star formation.",
+    "ellipsoid": {
+      "center_pc": [
+        -100.23,
+        329.83,
+        82.75
+      ],
+      "axes_pc": [
+        66.25,
+        54.66,
+        30.83
+      ],
+      "rotation": [
+        [
+          0.34736,
+          0.831213,
+          -0.434081
+        ],
+        [
+          0.319757,
+          -0.540153,
+          -0.778453
+        ],
+        [
+          -0.881531,
+          0.131603,
+          -0.453414
+        ]
+      ]
+    }
   },
   "Taurus Molecular Cloud": {
     "aliases": [],
@@ -93,7 +325,36 @@
       -12
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Taurus_molecular_cloud",
-    "notes": "One of the nearest star-forming regions at ~184 pc. A classic low-mass star formation laboratory in Taurus-Auriga."
+    "notes": "One of the nearest star-forming regions at ~184 pc. A classic low-mass star formation laboratory in Taurus-Auriga.",
+    "ellipsoid": {
+      "center_pc": [
+        -167.4,
+        27.4,
+        -24.56
+      ],
+      "axes_pc": [
+        76.33,
+        49.84,
+        40.76
+      ],
+      "rotation": [
+        [
+          0.119569,
+          -0.837973,
+          -0.532452
+        ],
+        [
+          -0.807856,
+          -0.393866,
+          0.438451
+        ],
+        [
+          -0.577124,
+          0.377719,
+          -0.724055
+        ]
+      ]
+    }
   },
   "Cepheus OB3 Cloud": {
     "aliases": [],
@@ -103,7 +364,36 @@
       804,
       42
     ],
-    "notes": "Molecular cloud at ~770 pc associated with the Cep OB3 stellar association, an active region of sequential star formation."
+    "notes": "Molecular cloud at ~770 pc associated with the Cep OB3 stellar association, an active region of sequential star formation.",
+    "ellipsoid": {
+      "center_pc": [
+        -293.62,
+        777.31,
+        69.32
+      ],
+      "axes_pc": [
+        92.55,
+        57.88,
+        54.05
+      ],
+      "rotation": [
+        [
+          0.162907,
+          0.90619,
+          0.390231
+        ],
+        [
+          -0.697755,
+          -0.173819,
+          0.694928
+        ],
+        [
+          0.697566,
+          -0.385495,
+          0.603983
+        ]
+      ]
+    }
   },
   "Canis Major Cloud": {
     "aliases": [],
@@ -113,7 +403,36 @@
       -462,
       -180
     ],
-    "notes": "Molecular cloud complex at ~832 pc associated with the CMa OB1 association and CMa R1 reflection nebula."
+    "notes": "Molecular cloud complex at ~832 pc associated with the CMa OB1 association and CMa R1 reflection nebula.",
+    "ellipsoid": {
+      "center_pc": [
+        -699.25,
+        -484.03,
+        -162.34
+      ],
+      "axes_pc": [
+        88.26,
+        72.53,
+        50.57
+      ],
+      "rotation": [
+        [
+          -0.718942,
+          -0.635586,
+          0.281342
+        ],
+        [
+          -0.435724,
+          0.72748,
+          0.530016
+        ],
+        [
+          -0.541542,
+          0.258463,
+          -0.799956
+        ]
+      ]
+    }
   },
   "Orion Molecular Cloud": {
     "aliases": [
@@ -127,7 +446,36 @@
       -162
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Orion_molecular_cloud_complex",
-    "notes": "The nearest giant molecular cloud complex at ~500 pc. Contains the Orion Nebula (M42), Horsehead Nebula, and Barnard's Loop. Home to the Trapezium cluster and massive ongoing star formation, illuminated by hot O-type stars including Hatysa."
+    "notes": "The nearest giant molecular cloud complex at ~500 pc. Contains the Orion Nebula (M42), Horsehead Nebula, and Barnard's Loop. Home to the Trapezium cluster and massive ongoing star formation, illuminated by hot O-type stars including Hatysa.",
+    "ellipsoid": {
+      "center_pc": [
+        -417.17,
+        -198.84,
+        -122.24
+      ],
+      "axes_pc": [
+        85.23,
+        60.65,
+        52.3
+      ],
+      "rotation": [
+        [
+          -0.493391,
+          -0.858155,
+          0.141898
+        ],
+        [
+          -0.825796,
+          0.513387,
+          0.233442
+        ],
+        [
+          -0.273178,
+          -0.002001,
+          -0.961962
+        ]
+      ]
+    }
   },
   "Cygnus Rift": {
     "aliases": [
@@ -141,7 +489,36 @@
       -6
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Great_Rift_(astronomy)",
-    "notes": "Nearest and most prominent section of the Great Rift, a massive lane of interstellar dust along the galactic plane. Foreground clouds at ~760 pc in the Cygnus direction."
+    "notes": "Nearest and most prominent section of the Great Rift, a massive lane of interstellar dust along the galactic plane. Foreground clouds at ~760 pc in the Cygnus direction.",
+    "ellipsoid": {
+      "center_pc": [
+        60.98,
+        801.74,
+        -16.92
+      ],
+      "axes_pc": [
+        74.91,
+        62.75,
+        47.18
+      ],
+      "rotation": [
+        [
+          -0.627792,
+          -0.778023,
+          -0.023613
+        ],
+        [
+          -0.778269,
+          0.627928,
+          0.002078
+        ],
+        [
+          0.013211,
+          0.019681,
+          -0.999719
+        ]
+      ]
+    }
   },
   "Aquila Rift": {
     "aliases": [
@@ -154,7 +531,36 @@
       0
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Serpens%E2%80%93Aquila_Rift",
-    "notes": "Near edge of the Aquila Rift dark cloud system at ~225 pc, one of the nearest major dust structures beyond the Local Bubble. Extends through Scutum, Aquila, Serpens, and Ophiuchus."
+    "notes": "Near edge of the Aquila Rift dark cloud system at ~225 pc, one of the nearest major dust structures beyond the Local Bubble. Extends through Scutum, Aquila, Serpens, and Ophiuchus.",
+    "ellipsoid": {
+      "center_pc": [
+        221.42,
+        88.19,
+        13.49
+      ],
+      "axes_pc": [
+        77.91,
+        53.09,
+        37.71
+      ],
+      "rotation": [
+        [
+          -0.775814,
+          0.512666,
+          -0.367814
+        ],
+        [
+          0.315436,
+          0.820001,
+          0.477597
+        ],
+        [
+          0.546455,
+          0.254505,
+          -0.797881
+        ]
+      ]
+    }
   },
   "Cygnus X": {
     "aliases": [
@@ -167,7 +573,36 @@
       36
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Cygnus_X_(astronomy)",
-    "notes": "Near edge of one of the richest star-forming regions in the galaxy. Contains Cygnus OB2 (thousands of OB stars) and millions of solar masses of molecular gas."
+    "notes": "Near edge of one of the richest star-forming regions in the galaxy. Contains Cygnus OB2 (thousands of OB stars) and millions of solar masses of molecular gas.",
+    "ellipsoid": {
+      "center_pc": [
+        230.37,
+        931.77,
+        -5.9
+      ],
+      "axes_pc": [
+        83.82,
+        50.39,
+        49.04
+      ],
+      "rotation": [
+        [
+          -0.866451,
+          0.03376,
+          0.498119
+        ],
+        [
+          -0.225259,
+          -0.916823,
+          -0.329688
+        ],
+        [
+          0.445557,
+          -0.397864,
+          0.801987
+        ]
+      ]
+    }
   },
   "Lupus Molecular Cloud": {
     "aliases": [
@@ -180,7 +615,36 @@
       60
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Lupus_(molecular_cloud_complex)",
-    "notes": "One of the nearest low-mass star-forming regions at ~172 pc, part of the Scorpius-Centaurus association environment. Contains Lupus 1-6 subregions."
+    "notes": "One of the nearest low-mass star-forming regions at ~172 pc, part of the Scorpius-Centaurus association environment. Contains Lupus 1-6 subregions.",
+    "ellipsoid": {
+      "center_pc": [
+        137.05,
+        -68.17,
+        14.94
+      ],
+      "axes_pc": [
+        77.01,
+        55.8,
+        39.0
+      ],
+      "rotation": [
+        [
+          -0.227781,
+          -0.889323,
+          -0.396511
+        ],
+        [
+          -0.97147,
+          0.179938,
+          0.154497
+        ],
+        [
+          -0.066051,
+          0.42039,
+          -0.904936
+        ]
+      ]
+    }
   },
   "W40": {
     "aliases": [
@@ -194,7 +658,36 @@
       42
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Westerhout_40",
-    "notes": "One of the closest sites of OB star formation at ~476 pc in the Serpens-Aquila Rift. Active massive star formation in a deeply embedded HII region."
+    "notes": "One of the closest sites of OB star formation at ~476 pc in the Serpens-Aquila Rift. Active massive star formation in a deeply embedded HII region.",
+    "ellipsoid": {
+      "center_pc": [
+        411.58,
+        243.94,
+        19.01
+      ],
+      "axes_pc": [
+        80.62,
+        64.16,
+        37.18
+      ],
+      "rotation": [
+        [
+          -0.730451,
+          -0.674425,
+          0.107671
+        ],
+        [
+          -0.671527,
+          0.680503,
+          -0.293201
+        ],
+        [
+          0.124471,
+          -0.286473,
+          -0.949969
+        ]
+      ]
+    }
   },
   "Vulpecula Rift": {
     "aliases": [
@@ -207,7 +700,36 @@
       42
     ],
     "wikipedia": null,
-    "notes": "Continuation of the Aquila Rift dark cloud system through the Vulpecula-Sagitta region at ~545 pc. Part of the inner edge of the Local Arm dust lane."
+    "notes": "Continuation of the Aquila Rift dark cloud system through the Vulpecula-Sagitta region at ~545 pc. Part of the inner edge of the Local Arm dust lane.",
+    "ellipsoid": {
+      "center_pc": [
+        328.0,
+        490.63,
+        14.82
+      ],
+      "axes_pc": [
+        83.21,
+        54.12,
+        37.59
+      ],
+      "rotation": [
+        [
+          -0.550227,
+          -0.835014,
+          -0.001311
+        ],
+        [
+          -0.834736,
+          0.550001,
+          0.026722
+        ],
+        [
+          -0.021592,
+          0.015798,
+          -0.999642
+        ]
+      ]
+    }
   },
   "Lacerta Cloud": {
     "aliases": [
@@ -220,6 +742,35 @@
       -48
     ],
     "wikipedia": "https://en.wikipedia.org/wiki/Lacerta_OB1",
-    "notes": "Molecular cloud associated with the Lacerta OB1 stellar association at ~543 pc, near the Cygnus-Lacerta boundary."
+    "notes": "Molecular cloud associated with the Lacerta OB1 stellar association at ~543 pc, near the Cygnus-Lacerta boundary.",
+    "ellipsoid": {
+      "center_pc": [
+        -197.2,
+        257.68,
+        10.86
+      ],
+      "axes_pc": [
+        82.52,
+        51.73,
+        40.54
+      ],
+      "rotation": [
+        [
+          -0.831588,
+          0.239939,
+          0.50089
+        ],
+        [
+          0.158787,
+          -0.76151,
+          0.628403
+        ],
+        [
+          0.532211,
+          0.602107,
+          0.595163
+        ]
+      ]
+    }
   }
 }

@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { scene, animateTo, setMinOrbitOverride, distanceFromCamera } from "./scene.ts";
+import { scene, animateTo, setMinOrbitOverride, distanceFromCamera, camera } from "./scene.ts";
 import { SCALE, LY_PER_PARSEC, solDistanceFade, TILE_BASE_URL, formatAstroDistance } from "./constants.ts";
 import { setLabelsDirty } from "./systemStore.ts";
-import { isDustVisible } from "./dust.ts";
+import { isDustVisible, setSelectedEllipsoid } from "./dust.ts";
 import { registerLabelType, type LabelTypeHandler } from "./labelRegistry.ts";
 import { favoriteIcon } from "./detail.ts";
 import { isFavorite } from "./favorites.ts";
@@ -10,7 +10,7 @@ import {
   registerCanvasLabel, updateCanvasLabel, hideCanvasLabel,
 } from "./labelCanvas.ts";
 import { inAnyFocusedSystemView } from "./exoplanets.ts";
-import { cameraDistanceOpacity, OBJECT_FADE_BANDS } from "./objectLabelFade.ts";
+import { cameraDistanceOpacity, OBJECT_FADE_BANDS, isGalacticOverview } from "./objectLabelFade.ts";
 
 const NEBULA_CANVAS_FONT = `13px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 const NEBULA_CANVAS_COLOR = "rgba(255,180,120,0.85)";
@@ -18,6 +18,12 @@ const NEBULA_CANVAS_SHADOW = { color: "rgba(200,120,60,0.7)", blur: 6 };
 const NEBULA_CANVAS_GLOW = { color: "rgba(255,160,80,1.0)", blur: 12 };
 const NEBULA_SUBTITLE_FONT = `9px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 const NEBULA_SUBTITLE_COLOR = "rgba(170,170,170,0.9)";
+
+interface SceneEllipsoid {
+  center: [number, number, number];
+  axes: [number, number, number];      // 1-sigma semi-axes, scene units, descending
+  rotation: number[][];                 // column-major; each column = unit principal axis
+}
 
 interface NebulaEntry {
   aliases?: string[];
@@ -27,6 +33,7 @@ interface NebulaEntry {
   notes?: string;
   scene_pos: [number, number, number];
   dist_pc: number;
+  scene_ellipsoid?: SceneEllipsoid;
 }
 
 interface NebulaLabel {
@@ -35,10 +42,19 @@ interface NebulaLabel {
   anchor: THREE.Object3D;
 }
 
-// Zoom floor for a selected nebula (~5 pc / 16 ly). Nebulae are
-// volumetric — too-close zoom puts the camera inside the dust cube
-// with nothing useful to see.
-const NEBULA_MIN_ORBIT = 15;
+// Zoom floor for a selected nebula. Low enough that the user can
+// descend into the cloud interior after framing.
+const NEBULA_MIN_ORBIT = 5;
+// Framing inflates the 1σ ellipsoid axes to capture the cloud's
+// visible extent (~95% of mass for a Gaussian distribution).
+const FRAMING_SIGMA = 2.0;
+// Fraction of vertical half-FOV the inflated largest axis should
+// subtend at the landing distance. Lower → cloud fills less of the
+// screen and the camera sits farther back.
+const FRAMING_FILL = 0.55;
+// Fallback framing radius for clouds without a baked ellipsoid (e.g.
+// stale data that predates bake-cloud-ellipsoids.py).
+const FALLBACK_ORBIT = 600;
 
 const nebulaLabels: NebulaLabel[] = [];
 let selectedNebula: NebulaLabel | null = null;
@@ -65,6 +81,25 @@ function removeGlow(nl: NebulaLabel) {
     shadowColor: NEBULA_CANVAS_SHADOW.color,
     shadowBlur: NEBULA_CANVAS_SHADOW.blur,
   });
+}
+
+function computeFraming(entry: NebulaEntry): { target: THREE.Vector3; radius: number } {
+  if (!entry.scene_ellipsoid) {
+    return {
+      target: new THREE.Vector3(entry.scene_pos[0], entry.scene_pos[1], entry.scene_pos[2]),
+      radius: FALLBACK_ORBIT,
+    };
+  }
+  const e = entry.scene_ellipsoid;
+  const target = new THREE.Vector3(e.center[0], e.center[1], e.center[2]);
+  // axes[0] is the largest 1σ semi-axis (descending order from the
+  // bake). FRAMING_SIGMA inflates it to capture the bulk of the cloud.
+  const a = e.axes[0]! * FRAMING_SIGMA;
+  const halfFovV = (camera.fov * 0.5) * Math.PI / 180;
+  // Camera distance such that the inflated semi-axis subtends
+  // FRAMING_FILL × half-FOV at the eye.
+  const radius = a / Math.tan(FRAMING_FILL * halfFovV);
+  return { target, radius };
 }
 
 function buildDetailHtml(nl: NebulaLabel): string {
@@ -116,6 +151,11 @@ const nebulaHandler: LabelTypeHandler = {
       }
     }
     const hideForSolarView = inAnyFocusedSystemView();
+    // At galactic-overview scale, nebula labels take priority over
+    // the per-cloud camera-distance fade — at that zoom level dust
+    // clouds (and the other rare features) are the readable signal,
+    // so they stay visible regardless of camera distance.
+    const overviewMode = isGalacticOverview(camera.position.length());
     for (const nl of nebulaLabels) {
       const isActive = nl === selectedNebula || nl === hoveredNebula;
       if (!nl.anchor.visible) {
@@ -127,7 +167,7 @@ const nebulaHandler: LabelTypeHandler = {
         continue;
       }
       const camDist = distanceFromCamera(nl.anchor.position);
-      const camDistFade = isActive ? 1
+      const camDistFade = isActive || overviewMode ? 1
         : cameraDistanceOpacity(camDist, OBJECT_FADE_BANDS.nebula);
       if (camDistFade <= 0) {
         hideCanvasLabel(canvasIdFor(nl.name));
@@ -152,18 +192,25 @@ const nebulaHandler: LabelTypeHandler = {
     if (selectedNebula && selectedNebula !== nl) removeGlow(selectedNebula);
     selectedNebula = nl;
     applyGlow(nl);
-    // The centroid of a nebula isn't interesting on its own — what
-    // matters is seeing the surrounding volume. 5 pc keeps enough of
-    // the dust structure in frame. Override goes BEFORE animateTo so
-    // its default toRadius picks up the new floor.
+    // Frame the cloud from outside its bulk so the user sees its
+    // shape and position rather than landing inside an apparent void.
+    // Target is the ellipsoid's emission centroid; radius derives
+    // from the cloud's largest principal axis.
+    const framing = computeFraming(nl.entry);
     setMinOrbitOverride(NEBULA_MIN_ORBIT);
-    animateTo(nl.anchor.position, NEBULA_MIN_ORBIT);
+    setSelectedEllipsoid(nl.entry.scene_ellipsoid ?? null);
+    animateTo(framing.target, framing.radius);
     setLabelsDirty(true);
     return true;
   },
 
   clearSelection() {
-    if (selectedNebula) { removeGlow(selectedNebula); selectedNebula = null; setMinOrbitOverride(null); }
+    if (selectedNebula) {
+      removeGlow(selectedNebula);
+      selectedNebula = null;
+      setMinOrbitOverride(null);
+      setSelectedEllipsoid(null);
+    }
     if (hoveredNebula) { removeGlow(hoveredNebula); hoveredNebula = null; }
   },
 

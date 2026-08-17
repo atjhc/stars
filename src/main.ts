@@ -616,9 +616,13 @@ layersControl = setupLayersControl([
     // Names of dim tier-1 stars only resolve through the search index;
     // wait for it before attempting lookup. Also await exoplanet search
     // entries so ?focus=<planet> can resolve on a cold load (exoplanets
-    // are loaded asynchronously and pushed onto the same index).
+    // are loaded asynchronously and pushed onto the same index). The
+    // nebula handler must be registered before selectByType("nebula", …)
+    // can fire — otherwise a ?focus=<nebula> restore silently no-ops
+    // and the glow/hull never light up.
     await whenSearchIndexReady();
     await whenExoplanetSearchEntriesReady();
+    await nebulaeInit;
     // Sub-group syntax: "Rigil Kentaurus,Toliman" → find the system
     // they belong to and select just those members.
     if (focusName.includes(",")) {
