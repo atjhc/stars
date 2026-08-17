@@ -2,19 +2,35 @@
 
 ## Overview
 
-Drake renders illuminated molecular clouds within the local stellar
-neighborhood using a 3D volumetric dust density field with physics-based
-hot-star illumination. The dust positions are scientifically measured
-from Gaia data; the emission colors are simulated from the real
-positions and spectral types of O and B stars in the catalog.
+Drake renders illuminated molecular clouds using **two layered 3D
+volumetric dust density fields**:
 
-Behind that local volume, a single all-sky panorama provides the
-distant galactic backdrop — the unresolved Milky Way star band and its
-far-galactic dust lanes that the local Edenhofer cube doesn't cover
-(the cube ends at ~1.25 kpc; most of the visible Milky Way arch is at
-2–10 kpc). Local dust then extincts the backdrop along the line of
-sight, so dense molecular clouds silhouette against the distant
-galactic light. See "Galactic backdrop" below.
+- **Inner cube** — Edenhofer et al. (2024), 6 pc voxels, ~1.25 kpc
+  reach. High resolution; per-voxel hot-star illumination from O and B
+  stars in the AT-HYG catalog. This is what the user sees up close.
+- **Outer cube** — Lallement+2022 / Vergely+2022, 25 pc voxels, ~4 kpc
+  reach (clipped from a 12.5 kpc source cube; the reconstruction is
+  only reliable within a few kpc). Lower resolution; per-voxel
+  illumination from the same ~28k AT-HYG OB stars as the inner cube,
+  cross-calibrated against the inner cube's density scale, with an
+  `exp(-|z|/200pc)` scale-height attenuation to suppress Lallement's
+  smoothing-kernel artifacts at high galactic latitudes. This is what
+  fills the periphery at galactic zoom.
+
+The shader samples inner where it has data and crossfades to outer
+over a 300 pc band that lives entirely INSIDE the inner cube extent
+(`smoothstep(0, 300, dEdge)` where dEdge is the per-axis distance to
+the nearest inner face). Width capped at 300 pc because the inner
+cube's Z half-extent is only 399 pc; a wider band would prevent the
+weight from saturating at the cube centre. The outer cube is optional —
+when its files are missing the runtime falls back to inner-only with
+no further changes.
+
+Behind those volumes, a single all-sky panorama provides the deep
+galactic backdrop — the unresolved star band beyond ~4 kpc. Local
+dust extincts the backdrop along the line of sight, so dense
+molecular clouds silhouette against the distant galactic light.
+See "Galactic backdrop" below.
 
 The rendering is toggled with the **D** key, which shows both the
 volumetric dust glow and the named molecular cloud labels.
@@ -23,9 +39,11 @@ volumetric dust glow and the named molecular cloud labels.
 
 | Layer | Source | Accuracy |
 |---|---|---|
-| **3D dust density** | Edenhofer et al. (2024), Gaia parallax + photometric reddening | Measured — the dust is where the data says |
+| **Inner 3D dust density** (≤1.25 kpc) | Edenhofer et al. (2024), Gaia parallax + photometric reddening | Measured — the dust is where the data says |
+| **Outer 3D dust density** (≤~4 kpc) | Lallement+2022 / Vergely+2022, Gaia EDR3 + 2MASS + APOGEE | Measured — reconstruction quality declines past ~3 kpc |
 | **Star positions & types** | AT-HYG / Gaia DR3 | Measured — we know which stars are O/B type |
-| **Which dust is illuminated** | 1/r² UV flux from ~21k O/B stars, luminosity-weighted, 150 pc range | Physics-based — correct inputs, simplified radiative transfer |
+| **Inner-cube illumination** | 1/r² UV flux from ~21k O/B stars within 1.2 kpc, luminosity-weighted, 150 pc range | Physics-based — correct inputs, simplified radiative transfer |
+| **Outer-cube illumination** | 1/r² UV flux from all ~28k O/B stars in AT-HYG, luminosity-weighted, 150 pc range, same model as inner | Physics-based — coverage thins past ~3 kpc where AT-HYG is magnitude-limited |
 | **Emission color** | HII red (ionizing O/early-B) vs reflection blue (scattering B) | Simplified — two broadband channels, not spectral lines |
 | **Emission intensity** | Artistic tuning with magnitude-limit coupling | Not calibrated to real surface brightness |
 
@@ -132,8 +150,9 @@ improvements" below.
 
 ### Build time
 
-Run `python3 scripts/bake-dust.py` (requires `astropy` and `numpy`).
-The script downloads the source FITS automatically on first run.
+**Inner cube** — `python3 scripts/bake-dust.py` (requires `astropy`
+and `numpy`). The script downloads the source FITS automatically on
+first run.
 
 1. **Download** Edenhofer et al. (2024) HEALPix reconstruction from
    [Zenodo record 8187943](https://zenodo.org/records/8187943) —
@@ -158,26 +177,149 @@ The script downloads the source FITS automatically on first run.
    equatorial Cartesian to galactic Cartesian via the IAU rotation
    matrix.
 
-4. **Bake** into RGB uint8 binary (~44 MB, ~21 MB gzipped):
+4. **Bake** into RGB uint8 binary at `dist/tiles/dust_volume.bin`
+   (~44 MB, ~21 MB gzipped):
    - R = dust density (0-255, thresholded + normalized)
    - G = ionizing flux (0-255, log-scaled)
    - B = scattering flux (0-255, log-scaled)
 
+**Outer cube** (optional) — `python3 scripts/bake-lallement.py
+<fits-path> [--crop-pc N]`. Same on-disk format as the inner cube so
+the runtime loads them with the same `Data3DTexture` configuration.
+
+1. **Download** the EXPLORE input dataset
+   ([Zenodo 10405177](https://zenodo.org/records/10405177)). Pick a
+   resolution — `explore_cube_density_values_050pc_v2.fits` (~41 MB)
+   for the default galactic-overview layer, or `_025pc_v2.fits`
+   (~117 MB) for higher local resolution. Paper: CC-BY 4.0; data
+   accompanies paper.
+
+2. **Crop** to a meaningful radius (`--crop-pc 4000` default in
+   practice). The published cube extends to ±12.5 kpc, but the
+   reconstruction is only reliable within a few kpc — beyond that the
+   values are smoothed extrapolation. The runtime sees only the
+   cropped region.
+
+3. **Normalise** the mag/pc differential extinction to uint8
+   (`--max-density 0.02 mag/pc` default — high enough to capture the
+   visible cloud population without crushing the dynamic range).
+
+4. **Bake** to `dist/tiles/dust_outer.{bin, _meta.json}` (~3 MB for
+   the 50 pc cube cropped to ±4 kpc). The G and B channels are
+   uniform-gain proxies on R (`--gain-hii`, `--gain-scat`) — proper
+   OB-star illumination over this larger volume needs a wider hot-star
+   catalog than `bake-dust.py` uses today and is a follow-up.
+
 ### Runtime (`src/dust.ts`)
 
-1. Load RGB `Data3DTexture` (333×333×133, ~44 MB GPU). Sized
-   internalFormat `RGB8` is required for WebGL2 3D textures, and
-   `unpackAlignment = 1` because 333 × 3 = 999 bytes/row isn't a
-   multiple of the default 4.
+1. Load **two** RGB `Data3DTexture`s — inner (Edenhofer, 333×333×133,
+   ~44 MB GPU) and outer (Lallement, ~160×160×41 at 50 pc, ~3 MB).
+   Outer is best-effort; if the files are missing the runtime binds a
+   1×1×1 zero texture sized to match the inner extent and the
+   crossfade resolves to inner-only. Sized internalFormat `RGB8` is
+   required for WebGL2 3D textures, and `unpackAlignment = 1` because
+   333 × 3 = 999 bytes/row isn't a multiple of the default 4.
 
 2. Render emission **and** integrated optical depth at **half
    resolution** into an offscreen `WebGLRenderTarget` (RGBA) via a
-   ray-marching fragment shader on a BackSide box mesh:
-   - 128 steps × 18 scene units (~6 pc) per pixel
-   - Each step: sample the 3D texture, compute emission from
-     ionizing + scattering flux channels
-   - Accumulate emission with absorption (dense cores absorb their
-     own emission, preventing runaway brightness)
+   ray-marching fragment shader. The march runs on a **fullscreen
+   NDC quad** (PlaneGeometry(2,2)) submitted with a dedicated
+   `OrthographicCamera` — not the scene camera — so Three.js's
+   built-in auto-uniforms (`viewMatrix`, `projectionMatrix`,
+   `cameraPosition`) reflect the orthographic projection while the
+   real ray reconstruction uses the scene camera's inverse matrices
+   passed as `uInvViewMat` + `uInvProjMat` uniforms. Each pixel runs
+   the shader exactly once with a predictable `gl_FragCoord`.
+   - **World ray reconstruction**: unproject `(ndc.xy, 0.0, 1.0)` —
+     i.e. mid-depth, not the far plane — through the inverse
+     projection, take the result as a view-space direction, rotate
+     it into world space with `mat3(uInvViewMat)`, and normalise.
+     Going to the far plane and dividing by `viewFar.w ≈ 1/far`
+     amplifies float32 noise by Drake's enormous per-zoom adaptive
+     far distance (up to ~6×10⁸ scene units at galactic zoom) and
+     used to collapse worldFar to ~zero on screen. The previous
+     BackSide cube-mesh approach produced a "skewed black rectangle"
+     hole near close-zoom stars because perspective-correct
+     interpolation of a world-position varying mixed huge mesh-vertex
+     coords with tiny camera coords — the fullscreen NDC quad
+     sidesteps this entirely.
+   - Ray-AABB intersection against the outer cube's galactic-frame
+     bounds skips empty space between the camera and the volume —
+     critical at galactic zoom where a fixed step budget would
+     otherwise be consumed before the ray ever reaches the cube.
+   - **Adaptive per-cube step size.** A second ray-AABB test against
+     the inner cube partitions the march into inner and outer portions.
+     Inner steps use `max(innerDist / 192, 9)` — the 9 su floor is
+     half the 6 pc voxel size, giving 2× Nyquist sampling so adjacent
+     rays can't alias against voxel boundaries. Outer steps use
+     `max(outerDist / 64, 75)` — the 75 su floor matches the 25 pc
+     outer voxel size. Per-step accumulations scale by `marchStep / 18`
+     so the integral is invariant to step length. The 256-iteration
+     loop budget splits ~192 inner + ~64 outer.
+   - **Per-pixel jitter** on the first sample (small amplitude,
+     0.3 step, fixed seed) breaks the regular sampling grid that
+     otherwise paints uint8 quantisation steps as visible contour
+     rings in smooth Lallement gradients. The hash is screen-space
+     (no world-position discontinuities, so no stutter during
+     near-zoom camera motion). Per-frame animation was tried to
+     decorrelate the pattern under camera motion, but produced
+     TV-static noise — the eye can't temporally average without a
+     TAA-style accumulation buffer, so any animated noise reads as
+     flicker. The fixed-seed pattern sits stationary in screen space
+     during motion, which is preferable to flicker.
+   - **Brightness vs mag-limit slider** uses a soft log coupling
+     `magScale = min(pow(2.512, (uMagLimit - 7.5) / 4.0), 1.0)`.
+     The scale is applied AFTER the Reinhard tone-map (multiplied
+     into `toneTotal`), not per-step into the brightness
+     accumulator — pre-tone-map scaling gets squashed by Reinhard
+     into a barely-perceptible shift (e.g. a 6× input change
+     becomes a ~10% display shift once `total` reaches the
+     saturating part of the curve). Post-tone-map gives the slider
+     a linear response.
+     The `min(..., 1.0)` clamp makes the slider asymmetric: it can
+     DIM dust below the default-tuned exposure but not brighten it
+     past default. The final shader output is `color * emAlpha`
+     which is quadratic in `toneTotal`, so any post-tone-map
+     scaling > 1.0 pushes dense-column pixels past the 1.0 bloom
+     threshold, where they additively blow out against the
+     already-bright skybox + foreground stars. Dimming at low
+     mag-limit is meaningful (fewer-stars-visible reads as
+     less-dust-visible); brightening past default was what was
+     over-driving the bloom pass.
+   - Each step samples **both** cubes in galactic coords (no separate
+     scene-to-volume transform — they share the same frame). A
+     300 pc crossfade band lives entirely INSIDE the inner cube
+     extent — outside the cube it's outer-only, deep inside it's
+     inner-only, with `smoothstep(0, 300, dEdge)` between. Width
+     capped by the inner cube's 399 pc Z half-extent.
+   - Emission accumulated with **self-extinction**: each step's
+     contribution is `em * transmittance * brightness`, where
+     `transmittance = exp(-accumDensity)` and
+     `accumDensity += density * uOpacity * 1.5 * stepScale`. The
+     `1.5` self-extinction coefficient is the load-bearing knob —
+     it caps the visible-brightness asymptote `em/k` at roughly the
+     top-down disk brightness. Without it (the original was `0.3`),
+     edge-on rays through the galactic plane integrate ~30× more
+     emission than top-down rays, blow out to uniform white, and
+     even Reinhard tone-mapping can't recover the structure. With
+     the bumped coefficient, dust in front of the far side becomes
+     "opaque enough" within a few hundred pc, so edge-on saturates
+     at front-face emission (same as top-down) instead of running
+     to the full path integral. Top-down is barely affected because
+     its path length is short and `k*L_td` stays small.
+   - Plus a smoothstep near-camera damp over the first ~25 pc of
+     ray length so being inside a dense cloud doesn't blow out
+     the immediate-foreground pixels. Final accumulated emission
+     is **Reinhard tone-mapped** (`total / (1 + total)`) for the
+     residual bright-tail compression. After the post-tone-map
+     `magScale` multiply, a soft ceiling asymptotes `toneTotal`
+     near 1.05 — load-bearing because the final shader output is
+     `color * emAlpha`, which is quadratic in `toneTotal`, so an
+     unbounded post-tone-map exposure would push dense-column
+     pixels past the 1.0 bloom threshold and white-out bloom.
+   - The `magScale` exposure control (driven by the magnitude-limit
+     uniform) uses a soft logarithmic coupling — see "Brightness vs
+     mag-limit slider" above for details.
    - Accumulate raw integrated density into a separate channel for
      backdrop extinction — decoupled from the emission opacity knob,
      so emission brightness and dust-lane darkness can be tuned

@@ -1077,6 +1077,13 @@ export function endBloomRender() {
   camera.updateProjectionMatrix();
 }
 
+// Live pipeline-bisection handle for debugging renderer differences
+// across browser builds (pairs with dust.ts's `__dustDebug`).
+declare global {
+  interface Window { __sceneDebug?: Record<string, unknown> }
+}
+window.__sceneDebug = { renderer, scene, camera, composer, bloomPass, cropPass, lensingPass };
+
 let lastDPR = getRenderPixelRatio();
 export function handleResize() {
   camera.aspect = window.innerWidth / window.innerHeight;

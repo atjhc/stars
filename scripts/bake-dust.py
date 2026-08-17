@@ -23,11 +23,11 @@ import argparse
 import os
 import sys
 import json
-import gzip
-import csv
 import urllib.request
 import numpy as np
 import healpy as hp
+
+from bake_common import bake_illumination, load_hot_stars
 
 _parser = argparse.ArgumentParser(description=__doc__)
 _parser.add_argument("--res-pc", type=int, default=6,
@@ -63,22 +63,6 @@ SUB_Z = 2 * SUB_HALF_Z + 1
 SUPERSAMPLE = _args.supersample
 
 ILLUM_RADIUS_PC = 150
-ILLUM_RADIUS_VOXELS = ILLUM_RADIUS_PC // RES_PC
-
-
-def equatorial_to_galactic_matrix():
-    ra_ngp = np.radians(192.85948)
-    dec_ngp = np.radians(27.12835)
-    l_ncp = np.radians(122.93192)
-    cos_ra, sin_ra = np.cos(ra_ngp), np.sin(ra_ngp)
-    cos_dec, sin_dec = np.cos(dec_ngp), np.sin(dec_ngp)
-    cos_l, sin_l = np.cos(l_ncp), np.sin(l_ncp)
-    R = np.array([
-        [-sin_ra * sin_l - cos_ra * sin_dec * cos_l,  sin_ra * cos_l - cos_ra * sin_dec * sin_l,  cos_ra * cos_dec],
-        [ cos_ra * sin_l - sin_ra * sin_dec * cos_l, -cos_ra * cos_l - sin_ra * sin_dec * sin_l,  sin_ra * cos_dec],
-        [ cos_dec * cos_l,                             cos_dec * sin_l,                             sin_dec          ],
-    ])
-    return R.T
 
 
 def download_fits():
@@ -216,110 +200,22 @@ def load_and_downsample():
     # cloud cores. They saturate at 1.0 either way once the shader's
     # magnitude/opacity scaling hits; we lose essentially nothing and
     # the rest of the dynamic range opens up by ~10×.
+    norm = None
     nonzero = density[density > 0]
     if len(nonzero) > 0:
-        norm = np.percentile(nonzero, 99.5)
+        norm = float(np.percentile(nonzero, 99.5))
         density = (density / norm).clip(0, 1)
         print(f"  Normalize by 99.5th pct ({norm:.5f}); post-norm median = {np.median(density[density > 0]):.3f}")
-    return density
+    return density, norm
 
 
-def load_hot_stars(csv_paths):
-    eq_to_gal = equatorial_to_galactic_matrix()
-
-    def iter_rows(paths):
-        first = True
-        for p in paths:
-            opener = gzip.open if p.endswith(".gz") else open
-            with opener(p, "rt") as f:
-                if first:
-                    yield from f
-                    first = False
-                else:
-                    next(f, None)
-                    yield from f
-
-    stars = []
-    reader = csv.DictReader(iter_rows(csv_paths))
-    for row in reader:
-        spect = row.get("spect", "").strip()
-        if not spect:
-            continue
-        first = spect[0]
-        if first not in ("O", "B"):
-            continue
-        try:
-            x = float(row.get("x0", "").strip() or "0")
-            y = float(row.get("y0", "").strip() or "0")
-            z = float(row.get("z0", "").strip() or "0")
-            dist_pc = float(row.get("dist", "").strip() or "0")
-        except ValueError:
-            continue
-        if dist_pc <= 0 or dist_pc > 1200:
-            continue
-
-        gal = eq_to_gal @ np.array([x, y, z])
-        gx, gy, gz = float(gal[0]), float(gal[1]), float(gal[2])
-
-        is_ionizing = first == "O" or (first == "B" and len(spect) > 1 and spect[1] in "012")
-
-        try:
-            absmag = float(row.get("absmag", "").strip() or "10")
-        except ValueError:
-            absmag = 10.0
-        luminosity = 10 ** ((4.74 - absmag) / 2.5)
-        uv_weight = luminosity ** 0.7
-
-        stars.append((gx, gy, gz, is_ionizing, uv_weight))
-
-    print(f"  Hot stars loaded: {len(stars)} ({sum(1 for s in stars if s[3])} ionizing)")
-    return stars
+# The inner cube only extends to ±1 kpc, so stars past ~1200 pc can't
+# illuminate anything in it. Cutoff trims the catalogue scan; outer
+# cube uses no cutoff.
+INNER_HOT_STAR_MAX_DIST_PC = 1200
 
 
-def bake_illumination(density, hot_stars):
-    nz, ny, nx = density.shape
-    ion_flux = np.zeros_like(density)
-    scat_flux = np.zeros_like(density)
-    R = ILLUM_RADIUS_VOXELS
-    R_sq = R * R
-
-    for sx, sy, sz, is_ionizing, uv_weight in hot_stars:
-        vx = sx / RES_PC + SUB_HALF_XY
-        vy = sy / RES_PC + SUB_HALF_XY
-        vz = sz / RES_PC + SUB_HALF_Z
-
-        ix0 = max(0, int(vx) - R)
-        ix1 = min(nx, int(vx) + R + 1)
-        iy0 = max(0, int(vy) - R)
-        iy1 = min(ny, int(vy) + R + 1)
-        iz0 = max(0, int(vz) - R)
-        iz1 = min(nz, int(vz) + R + 1)
-        if ix0 >= ix1 or iy0 >= iy1 or iz0 >= iz1:
-            continue
-
-        sub_density = density[iz0:iz1, iy0:iy1, ix0:ix1]
-        dz = np.arange(iz0, iz1, dtype=np.float32)[:, None, None] - vz
-        dy = np.arange(iy0, iy1, dtype=np.float32)[None, :, None] - vy
-        dx = np.arange(ix0, ix1, dtype=np.float32)[None, None, :] - vx
-        r_sq = np.maximum(dx * dx + dy * dy + dz * dz, 1.0)
-
-        mask = (sub_density > 0) & (r_sq <= R_sq)
-        flux = np.where(mask, uv_weight / r_sq, 0.0).astype(np.float32)
-        scat_flux[iz0:iz1, iy0:iy1, ix0:ix1] += flux
-        if is_ionizing:
-            ion_flux[iz0:iz1, iy0:iy1, ix0:ix1] += flux
-
-    for arr, name in [(ion_flux, "ionizing"), (scat_flux, "scattering")]:
-        mask = arr > 0
-        if mask.any():
-            arr[mask] = np.log1p(arr[mask])
-            arr[mask] /= arr[mask].max()
-        print(f"  {name} flux: {mask.sum()} illuminated voxels")
-
-    return ion_flux, scat_flux
-
-
-def write_output(density, ion_flux, scat_flux):
+def write_output(density, ion_flux, scat_flux, max_density_mag_per_pc):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     nz, ny, nx = density.shape
 
@@ -344,6 +240,11 @@ def write_output(density, ion_flux, scat_flux):
         "units": "normalized dust extinction density (posterior mean)",
         "format": "RGB uint8: R=density, G=ionizing_flux, B=scattering_flux",
         "channels": 3,
+        # The 99.5th-percentile mag/pc value used to normalize R to [0,1].
+        # Exposed so bake-lallement.py (and any future tier) can use it as
+        # a shared physical reference instead of computing its own
+        # percentile against a different density distribution.
+        "max_density_mag_per_pc": max_density_mag_per_pc,
     }
     meta_path = os.path.join(OUTPUT_DIR, "dust_meta.json")
     with open(meta_path, "w") as f:
@@ -365,18 +266,23 @@ def main():
         print("  Hot-star illumination will be skipped (density-only bake)")
 
     download_fits()
-    density = load_and_downsample()
+    density, max_density_mag_per_pc = load_and_downsample()
 
     if csv_paths:
         print("Loading hot stars for illumination...")
-        hot_stars = load_hot_stars(csv_paths)
+        hot_stars = load_hot_stars(csv_paths, max_dist_pc=INNER_HOT_STAR_MAX_DIST_PC)
         print("Baking illumination (this may take a few minutes)...")
-        ion_flux, scat_flux = bake_illumination(density, hot_stars)
+        # Voxel (0,0,0) is the corner; Sun is at the cube centre, so
+        # the corner's world-pc coords are -(SUB_HALF_*) * RES_PC.
+        origin_pc = (-SUB_HALF_XY * RES_PC, -SUB_HALF_XY * RES_PC, -SUB_HALF_Z * RES_PC)
+        ion_flux, scat_flux = bake_illumination(
+            density, hot_stars, RES_PC, origin_pc, illum_radius_pc=ILLUM_RADIUS_PC,
+        )
     else:
         ion_flux = np.zeros_like(density)
         scat_flux = np.zeros_like(density)
 
-    write_output(density, ion_flux, scat_flux)
+    write_output(density, ion_flux, scat_flux, max_density_mag_per_pc)
     print("Done.")
 
 
