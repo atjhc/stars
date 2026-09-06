@@ -220,19 +220,20 @@ Per-tier step floors are 9 / 75 / 150 scene units (half-voxel for
 outermost tier; three per-tier intersections feed the step-size
 allocator.
 
-**Anti-aliasing.** Each sample position is jittered along the ray by
-a per-pixel fraction of the CURRENT march step (white-noise dither),
-plus a sub-voxel offset PERPENDICULAR to the ray (two more white-
-noise phases): the along-ray jitter kills the concentric rings the
-coarse galactic step (~150–900 su) beats into against the thin disk,
-and the perpendicular jitter decorrelates the pixel lattice from the
-voxel grid's trilinear creases (which otherwise cross-hatch the
-near-saturated bulge face-on). All three phases use sin-hash white
-noise, NOT interleaved gradient noise — IGN's diagonal ridge
-structure imprints as a woven herringbone when used as a spatial
-offset in smooth regions; white noise reads as invisible grain. The
-jitter auto-scales per tier (tiny near Sol, large at galaxy zoom).
-The galactic bake also helps at the source: its brightness channel
+**Anti-aliasing.** Sampling jitter is tier-selective. The 6 pc inner
+tier is already marched at half-voxel spacing, so it uses deterministic
+midpoint samples with no perpendicular offset; stochastic offsets there
+only add visible Monte Carlo grain to close cloud views. The 25 pc outer
+tier keeps along-ray white-noise dither plus a modest 0.2-step
+perpendicular offset. The coarse galactic tier keeps the full 0.6-step
+perpendicular offset: along-ray jitter kills the concentric rings its
+~150–900 su steps beat into against the thin disk, while perpendicular
+jitter decorrelates the pixel lattice from the voxel grid's trilinear
+creases (which otherwise cross-hatch the near-saturated bulge face-on).
+The stochastic phases use sin-hash white noise, NOT interleaved gradient
+noise — IGN's diagonal ridge structure imprints as a woven herringbone
+when used as a spatial offset in smooth regions. The galactic bake also
+helps at the source: its brightness channel
 is lightly blurred (1.5-voxel σ, kills voxel-grid moiré) and TPDF-
 dithered before 8-bit quantisation (kills bulge contour banding).
 
