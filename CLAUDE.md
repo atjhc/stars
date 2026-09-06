@@ -220,16 +220,16 @@ Per-tier step floors are 9 / 75 / 150 scene units (half-voxel for
 outermost tier; three per-tier intersections feed the step-size
 allocator.
 
-**Anti-aliasing.** Sampling jitter is tier-selective. The 6 pc inner
-tier is already marched at half-voxel spacing, so it uses deterministic
-midpoint samples with no perpendicular offset; stochastic offsets there
-only add visible Monte Carlo grain to close cloud views. The 25 pc outer
-tier keeps along-ray white-noise dither plus a modest 0.2-step
-perpendicular offset. The coarse galactic tier keeps the full 0.6-step
-perpendicular offset: along-ray jitter kills the concentric rings its
-~150–900 su steps beat into against the thin disk, while perpendicular
-jitter decorrelates the pixel lattice from the voxel grid's trilinear
-creases (which otherwise cross-hatch the near-saturated bulge face-on).
+**Anti-aliasing.** Sampling jitter is tier-selective. Every tier keeps
+along-ray white-noise dither: even at the inner tier's half-voxel march
+spacing, deterministic midpoint samples expose broad quantisation bands.
+Perpendicular jitter is scaled by tier to balance those bands against
+Monte Carlo grain: 0.1 step for the 6 pc inner tier, 0.2 for the 25 pc
+outer tier, and the full 0.6 for the coarse galactic tier. The galactic
+jitter kills concentric rings from its ~150–900 su steps beating against
+the thin disk and decorrelates the pixel lattice from the voxel grid's
+trilinear creases (which otherwise cross-hatch the near-saturated bulge
+face-on).
 The stochastic phases use sin-hash white noise, NOT interleaved gradient
 noise — IGN's diagonal ridge structure imprints as a woven herringbone
 when used as a spatial offset in smooth regions. The galactic bake also

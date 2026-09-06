@@ -320,13 +320,13 @@ const EMISSION_FRAGMENT = `
       // the rings become fine noise the tone-map/bloom smooth away.
       // Scaled by marchStep, so it auto-sizes per tier (tiny near
       // Sol where steps are 9 su, large at galaxy scale).
-      // Fine real-data samples are already below the source voxel size,
-      // so stochastic offsets only add Monte Carlo grain there. Keep
-      // midpoint sampling for the inner cube, then introduce jitter as
-      // the coarser outer/galactic tiers need it to hide voxel banding.
-      float alongJitter = insideInner ? 0.5 : jitter;
-      float perpJitter = insideInner ? 0.0 : (insideOuter ? 0.2 : 0.6);
-      vec3 sampleGal = uSceneToGal * (pos + rayDir * (alongJitter * marchStep)
+      // Fine real-data samples still need along-ray dither to break broad
+      // quantisation contours, but a large perpendicular offset only adds
+      // Monte Carlo grain there. Scale that offset by tier: subtle in the
+      // inner cube, moderate in the outer cube, and full strength where the
+      // coarse galactic grid would otherwise show voxel banding.
+      float perpJitter = insideInner ? 0.1 : (insideOuter ? 0.2 : 0.6);
+      vec3 sampleGal = uSceneToGal * (pos + rayDir * (jitter * marchStep)
           + (perpA * jPerp1 + perpB * jPerp2) * (perpJitter * marchStep));
       vec3 absGal = abs(sampleGal);
       vec3 uvInner = sampleGal / (uInnerHalfSize * 2.0) + 0.5;
